@@ -78,6 +78,22 @@
 
     .optional { font-size: 10px; color: #bbb; font-weight: normal; margin-left: 4px; }
 
+    /* レシート写真 */
+    .receipt-guide { font-size: 13px; font-weight: 700; color: #5D4037; background: #FFF3E0; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; }
+    .receipt-guide.warn { color: #C62828; background: #FFEBEE; }
+    .receipt-btns { display: flex; gap: 8px; }
+    label.receipt-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; margin: 0; padding: 12px 8px; font-size: 14px; font-weight: 700; color: #5D4037; background: white; border: 1.5px solid #BCAAA4; border-radius: 10px; cursor: pointer; }
+    label.receipt-btn:active { background: #EFEBE9; }
+    .receipt-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .receipt-thumbs:empty { display: none; }
+    .receipt-thumb { position: relative; width: 72px; height: 72px; border-radius: 8px; overflow: hidden; border: 1px solid #E0E0E0; background: #FAFAFA; }
+    .receipt-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .receipt-thumb .rm { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; border-radius: 50%; border: none; background: rgba(0,0,0,0.6); color: white; font-size: 14px; line-height: 22px; padding: 0; cursor: pointer; }
+    .receipt-thumb .tag { position: absolute; left: 0; right: 0; bottom: 0; font-size: 9px; text-align: center; color: white; background: rgba(93,64,55,0.75); }
+    .record-receipts { margin-top: 8px; }
+    .receipt-view-btn { font-size: 12px; padding: 6px 12px; background: #FFF3E0; color: #5D4037; border: 1px solid #FFCC80; border-radius: 8px; cursor: pointer; }
+    .receipt-view img { width: 100%; border-radius: 8px; margin-bottom: 12px; display: block; }
+
     input[type="date"],
     input[type="text"],
     input[type="number"],
@@ -434,13 +450,23 @@
     <div class="field">
       <label>現金支出額 <span class="optional">（任意）</span></label>
       <div class="amount-wrap">
-        <input type="number" id="cashExpense" placeholder="0" inputmode="numeric" oninput="calcSafeDiff()" />
+        <input type="number" id="cashExpense" placeholder="0" inputmode="numeric" oninput="calcSafeDiff(); updateReceiptGuide()" />
       </div>
     </div>
 
     <div class="field">
       <label>支出メモ <span class="optional">（任意）</span></label>
       <input type="text" id="expenseNote" placeholder="例：消耗品購入" />
+    </div>
+
+    <div class="field">
+      <label>レシート写真 <span class="optional">（現金で支出した時）</span></label>
+      <div class="receipt-guide" id="receiptGuide">🧾 レシートを添付してください</div>
+      <div class="receipt-btns">
+        <label class="receipt-btn">📷 撮る<input type="file" accept="image/*" capture="environment" style="display:none" onchange="addReceipts(this,'new')" /></label>
+        <label class="receipt-btn">🖼 写真から選ぶ<input type="file" accept="image/*" multiple style="display:none" onchange="addReceipts(this,'new')" /></label>
+      </div>
+      <div class="receipt-thumbs" id="receiptThumbs"></div>
     </div>
 
     <div class="field">
@@ -560,6 +586,15 @@
         <input type="text" id="editExpenseNote" placeholder="例：消耗品購入" />
       </div>
       <div class="field">
+        <label>レシート写真</label>
+        <div class="receipt-guide">🧾 レシートを添付してください</div>
+        <div class="receipt-btns">
+          <label class="receipt-btn">📷 撮る<input type="file" accept="image/*" capture="environment" style="display:none" onchange="addReceipts(this,'edit')" /></label>
+          <label class="receipt-btn">🖼 写真から選ぶ<input type="file" accept="image/*" multiple style="display:none" onchange="addReceipts(this,'edit')" /></label>
+        </div>
+        <div class="receipt-thumbs" id="editReceiptThumbs"></div>
+      </div>
+      <div class="field">
         <label>金庫金額</label>
         <div class="amount-wrap">
           <input type="number" id="editSafeAmount" placeholder="0" inputmode="numeric" oninput="calcEditSafeDiff()" />
@@ -586,6 +621,17 @@
   </div>
 </div>
 
+<!-- ===== レシート表示モーダル ===== -->
+<div id="receiptModal" class="modal-overlay hidden" onclick="if(event.target===this)closeReceipts()">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">🧾 レシート</span>
+      <button class="modal-close" onclick="closeReceipts()">×</button>
+    </div>
+    <div id="receiptView" class="receipt-view"></div>
+  </div>
+</div>
+
 <!-- ===== 編集履歴モーダル ===== -->
 <div id="editLogModal" class="modal-overlay hidden">
   <div class="modal">
@@ -607,6 +653,97 @@
   let prevSafe = 0;
   let editingRecord = null;
   let prevSafeForEdit = 0;
+
+  /* ---- レシート写真 ---- */
+  const RECEIPT_BUCKET = 'cash-receipts';
+  const pendingReceipts = { new: [], edit: [] };
+  const receiptsById = {};
+
+  function addReceipts(input, mode) {
+    for (const f of Array.from(input.files || [])) {
+      if (!f.type.startsWith('image/') && !/\.(heic|heif)$/i.test(f.name)) continue;
+      pendingReceipts[mode].push({ file: f, url: URL.createObjectURL(f) });
+    }
+    input.value = '';
+    renderReceiptThumbs(mode);
+  }
+
+  function removePendingReceipt(mode, i) {
+    const r = pendingReceipts[mode].splice(i, 1)[0];
+    if (r) URL.revokeObjectURL(r.url);
+    renderReceiptThumbs(mode);
+  }
+
+  function clearPendingReceipts(mode) {
+    pendingReceipts[mode].forEach(r => URL.revokeObjectURL(r.url));
+    pendingReceipts[mode] = [];
+    renderReceiptThumbs(mode);
+  }
+
+  function renderReceiptThumbs(mode) {
+    const box = document.getElementById(mode === 'new' ? 'receiptThumbs' : 'editReceiptThumbs');
+    const saved = mode === 'edit' ? (box.dataset.saved ? JSON.parse(box.dataset.saved) : []) : [];
+    let html = saved.map(u => `<div class="receipt-thumb"><img src="${u}" alt="レシート"><div class="tag">保存済み</div></div>`).join('');
+    html += pendingReceipts[mode].map((r, i) =>
+      `<div class="receipt-thumb"><img src="${r.url}" alt="レシート"><button type="button" class="rm" onclick="removePendingReceipt('${mode}',${i})">×</button></div>`).join('');
+    box.innerHTML = html;
+    if (mode === 'new') updateReceiptGuide();
+  }
+
+  function updateReceiptGuide() {
+    const g = document.getElementById('receiptGuide');
+    if (!g) return;
+    g.classList.toggle('warn', numVal('cashExpense') > 0 && pendingReceipts.new.length === 0);
+  }
+
+  // 写真を軽くする（長い辺1600px・JPEG）。できない時はそのまま送る
+  async function shrinkImage(file) {
+    try {
+      const bmp = await createImageBitmap(file);
+      const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * scale);
+      c.height = Math.round(bmp.height * scale);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.82));
+      if (blob) return { blob, ext: 'jpg', type: 'image/jpeg' };
+    } catch (e) { console.warn('shrink failed', e); }
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+    return { blob: file, ext, type: file.type || 'image/jpeg' };
+  }
+
+  async function uploadPendingReceipts(mode, date) {
+    const paths = [];
+    for (const r of pendingReceipts[mode]) {
+      const { blob, ext, type } = await shrinkImage(r.file);
+      const path = `${date || todayStr()}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error } = await db.storage.from(RECEIPT_BUCKET).upload(path, blob, { contentType: type, upsert: false });
+      if (error) throw error;
+      paths.push(path);
+    }
+    return paths;
+  }
+
+  async function signedReceiptUrls(paths) {
+    if (!paths || paths.length === 0) return [];
+    const { data, error } = await db.storage.from(RECEIPT_BUCKET).createSignedUrls(paths, 3600);
+    if (error || !data) { console.error(error); return []; }
+    return data.map(d => d.signedUrl).filter(Boolean);
+  }
+
+  async function openReceipts(recordId) {
+    document.getElementById('receiptModal').classList.remove('hidden');
+    const view = document.getElementById('receiptView');
+    view.innerHTML = '<div class="empty">読み込み中...</div>';
+    const urls = await signedReceiptUrls(receiptsById[recordId]);
+    view.innerHTML = urls.length
+      ? urls.map(u => `<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="レシート"></a>`).join('')
+      : '<div class="empty">写真を読み込めませんでした</div>';
+  }
+
+  function closeReceipts() {
+    document.getElementById('receiptModal').classList.add('hidden');
+  }
 
   /* ---- util ---- */
   function fmt(n) {
@@ -739,6 +876,17 @@
     btn.disabled = true;
     btn.textContent = '保存中...';
 
+    let receiptPaths = [];
+    try {
+      receiptPaths = await uploadPendingReceipts('new', date);
+    } catch (e) {
+      console.error(e);
+      btn.disabled = false;
+      btn.textContent = '保存する';
+      toast('レシート写真の送信に失敗しました。もう一度保存してください', 'error');
+      return;
+    }
+
     const { error } = await db.from('cash_records').insert({
       date,
       staff_name:       staffName,
@@ -752,7 +900,8 @@
       notes,
       register_diff:    registerDiff,
       safe_theoretical: safeTheoretical,
-      safe_diff:        safeDiff
+      safe_diff:        safeDiff,
+      receipt_paths:    receiptPaths.length ? receiptPaths : null
     });
 
     btn.disabled = false;
@@ -772,6 +921,7 @@
     document.getElementById('theoreticalBox').style.display = 'none';
     document.getElementById('safeDiffBox').className = 'info-box neutral';
     document.getElementById('safeDiffVal').textContent = '- -';
+    clearPendingReceipts('new');
 
     await loadPrevSafe();
   }
@@ -824,6 +974,11 @@
       }
 
       const notesHtml = r.notes ? `<div class="record-notes">📝 ${r.notes}</div>` : '';
+      let receiptHtml = '';
+      if (r.receipt_paths && r.receipt_paths.length) {
+        receiptsById[r.id] = r.receipt_paths;
+        receiptHtml = `<div class="record-receipts"><button class="receipt-view-btn" onclick="openReceipts('${r.id}')">🧾 レシートを見る（${r.receipt_paths.length}枚）</button></div>`;
+      }
 
       // 編集情報・ボタン
       let editInfoHtml = '';
@@ -874,6 +1029,7 @@
             </div>
           </div>
           ${extraHtml}
+          ${receiptHtml}
           ${notesHtml}
           <div class="record-footer">
             ${editInfoHtml}
@@ -917,6 +1073,16 @@
     document.getElementById('editSafeAmount').value    = record.safe_amount;
     document.getElementById('editNotes').value         = record.notes || '';
 
+    clearPendingReceipts('edit');
+    const thumbs = document.getElementById('editReceiptThumbs');
+    thumbs.dataset.saved = '[]';
+    renderReceiptThumbs('edit');
+    signedReceiptUrls(record.receipt_paths).then(urls => {
+      if (editingRecord !== record) return;
+      thumbs.dataset.saved = JSON.stringify(urls);
+      renderReceiptThumbs('edit');
+    });
+
     calcEditRegisterDiff();
     calcEditSafeDiff();
 
@@ -927,6 +1093,7 @@
   function closeEditModal() {
     document.getElementById('editModal').classList.add('hidden');
     editingRecord = null;
+    clearPendingReceipts('edit');
   }
 
   /* ---- 編集モーダル差異計算 ---- */
@@ -1001,6 +1168,22 @@
     const btn = document.getElementById('editSaveBtn');
     btn.disabled = true;
     btn.textContent = '保存中...';
+
+    if (pendingReceipts.edit.length) {
+      let added = [];
+      try {
+        added = await uploadPendingReceipts('edit', newData.date);
+      } catch (e) {
+        console.error(e);
+        toast('レシート写真の送信に失敗しました。もう一度保存してください', 'error');
+        btn.disabled = false;
+        btn.textContent = '保存する';
+        return;
+      }
+      const before = editingRecord.receipt_paths || [];
+      newData.receipt_paths = before.concat(added);
+      field_changes.receipt_paths = { label: 'レシート写真', before: before.length + '枚', after: newData.receipt_paths.length + '枚' };
+    }
 
     const { error: updateError } = await db
       .from('cash_records')

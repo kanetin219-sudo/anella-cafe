@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>日報｜ANELLA CAFE 大分店</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="auth-guard.js"></script>
+<style>
+  :root{
+    --bg:#FDF6EE; --card:#FFFAF4; --accent:#C96A3B; --accent2:#E8946A;
+    --text:#2C1F14; --sub:#6B4F3A; --line:#E8D5C0; --ok:#4E8C5B; --warn:#C96A3B;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:'Noto Sans JP',sans-serif; font-size:15px; line-height:1.7;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  header{
+    background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 100%);
+    color:#FFFAF4; padding:18px 16px 14px; position:sticky; top:0; z-index:50;
+  }
+  header .brand{font-family:'DM Serif Display',serif; font-size:19px; letter-spacing:.04em}
+  header .sub{font-size:12px; opacity:.92; margin-top:2px}
+  header .logout{
+    position:absolute; right:14px; top:18px; background:rgba(255,255,255,.22);
+    color:#FFFAF4; border:none; border-radius:7px; padding:6px 11px;
+    font-family:inherit; font-size:12px; cursor:pointer;
+  }
+  .tabs{display:flex; background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:66px; z-index:49}
+  .tab-btn{
+    flex:1; padding:13px 0; border:none; background:none; font-family:inherit;
+    font-size:14px; font-weight:700; color:var(--sub); cursor:pointer;
+    border-bottom:3px solid transparent;
+  }
+  .tab-btn.active{color:var(--accent); border-bottom-color:var(--accent)}
+  .wrap{max-width:620px; margin:0 auto; padding:14px 14px 48px}
+  .panel{display:none} .panel.active{display:block}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:16px; margin-bottom:14px; box-shadow:0 2px 10px rgba(150,80,30,.05);
+  }
+  .card h2{
+    margin:0 0 12px; font-size:15px; color:var(--accent); letter-spacing:.03em;
+    display:flex; align-items:center; gap:7px;
+  }
+  .card h2 .opt{font-size:11px; font-weight:400; color:var(--sub); background:var(--bg); border:1px solid var(--line); border-radius:999px; padding:1px 8px}
+  label{display:block; font-size:13px; color:var(--sub); font-weight:500; margin:12px 0 5px}
+  label:first-of-type{margin-top:0}
+  label .req{color:var(--warn); font-size:11px; margin-left:4px}
+  input[type=text],input[type=number],input[type=date],select,textarea{
+    width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:9px;
+    background:var(--bg); color:var(--text); font-family:inherit; font-size:15px; outline:none;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--accent2)}
+  textarea{min-height:82px; resize:vertical; line-height:1.6}
+  .row2{display:flex; gap:10px}
+  .row2>div{flex:1; min-width:0}
+
+  .rowlist .rowitem{display:flex; gap:7px; margin-bottom:7px; align-items:flex-start}
+  .rowlist .rowitem input{flex:1; min-width:0}
+  .rowlist .del{
+    flex:0 0 36px; height:40px; border:1px solid var(--line); background:var(--bg);
+    color:var(--sub); border-radius:9px; font-size:17px; cursor:pointer; font-family:inherit;
+  }
+  .addbtn{
+    width:100%; padding:9px; border:1px dashed var(--accent2); background:transparent;
+    color:var(--accent); border-radius:9px; font-family:inherit; font-size:13px;
+    font-weight:700; cursor:pointer; margin-top:3px;
+  }
+  .rowhead{display:flex; gap:7px; font-size:11px; color:var(--sub); margin-bottom:4px; padding-right:43px}
+  .rowhead span{flex:1}
+
+  .calc{background:#F7EADF; border:1px solid var(--line); border-radius:12px; padding:13px; margin-top:6px}
+  .calc .asof{font-size:11px; color:var(--sub); margin-bottom:9px}
+  .calc-grid{display:grid; grid-template-columns:1fr 1fr; gap:9px}
+  .calc-item{background:var(--card); border-radius:9px; padding:9px 11px}
+  .calc-item .k{font-size:11px; color:var(--sub); line-height:1.4}
+  .calc-item .v{font-size:21px; font-weight:700; color:var(--accent); line-height:1.3}
+  .calc-item .v small{font-size:12px; font-weight:400; color:var(--sub); margin-left:2px}
+  .calc-note{font-size:11px; color:var(--sub); margin-top:9px; line-height:1.6}
+
+  .closed-days{display:flex; flex-wrap:wrap; gap:6px; margin-top:7px}
+  .closed-chip{
+    background:var(--bg); border:1px solid var(--line); border-radius:999px;
+    padding:4px 9px; font-size:12px; color:var(--sub); display:flex; align-items:center; gap:5px;
+  }
+  .closed-chip button{border:none; background:none; color:var(--warn); cursor:pointer; font-size:14px; padding:0; line-height:1; font-family:inherit}
+
+  .actions{display:flex; gap:10px; margin-top:4px}
+  .btn{
+    flex:1; padding:14px; border:none; border-radius:11px; font-family:inherit;
+    font-size:15px; font-weight:700; cursor:pointer; letter-spacing:.04em;
+  }
+  .btn-save{background:var(--card); color:var(--accent); border:1.5px solid var(--accent)}
+  .btn-send{background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 100%); color:#FFFAF4}
+  .btn:disabled{opacity:.55; cursor:default}
+
+  .status-badge{font-size:11px; border-radius:999px; padding:2px 9px; font-weight:700}
+  .st-draft{background:#EFE4D6; color:var(--sub)}
+  .st-submitted{background:#E2F0E4; color:var(--ok)}
+
+  .listrow{
+    background:var(--card); border:1px solid var(--line); border-radius:11px;
+    padding:12px 13px; margin-bottom:9px; cursor:pointer;
+  }
+  .listrow .top{display:flex; justify-content:space-between; align-items:center; gap:8px}
+  .listrow .date{font-weight:700; font-size:14px}
+  .listrow .nums{font-size:12px; color:var(--sub); margin-top:4px}
+  .listrow .detail{display:none; margin-top:11px; padding-top:11px; border-top:1px dashed var(--line); font-size:13px}
+  .listrow.open .detail{display:block}
+  .listrow .detail h4{margin:10px 0 3px; font-size:12px; color:var(--accent)}
+  .listrow .detail p{margin:0; white-space:pre-wrap; color:var(--text)}
+  .listrow .detail table{width:100%; border-collapse:collapse; margin-top:4px; font-size:12px}
+  .listrow .detail td{border:1px solid var(--line); padding:4px 6px; vertical-align:top}
+  .listrow .editbtn{
+    margin-top:11px; width:100%; padding:9px; border:1px solid var(--accent);
+    background:var(--card); color:var(--accent); border-radius:9px;
+    font-family:inherit; font-size:13px; font-weight:700; cursor:pointer;
+  }
+  .monthnav{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px}
+  .monthnav button{
+    background:var(--card); border:1px solid var(--line); border-radius:9px;
+    padding:8px 13px; font-family:inherit; font-size:14px; color:var(--sub); cursor:pointer;
+  }
+  .monthnav .now{font-weight:700; font-size:15px}
+  .empty,.loading{text-align:center; color:var(--sub); padding:32px 0; font-size:14px}
+
+  .toast{
+    position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(16px);
+    background:var(--text); color:#FFFAF4; padding:12px 20px; border-radius:11px;
+    font-size:14px; opacity:0; pointer-events:none; transition:.25s; z-index:200;
+    max-width:90vw; text-align:center;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+  .toast.err{background:#8C3B2A}
+  .hint{font-size:12px; color:var(--sub); margin-top:5px; line-height:1.6}
+  .err-box{
+    background:#FBE9E4; border:1px solid #E8B8A8; color:#8C3B2A; border-radius:10px;
+    padding:11px 13px; font-size:13px; margin-bottom:12px; display:none; line-height:1.7;
+  }
+  .err-box.show{display:block}
+  .err-box ul{margin:5px 0 0; padding-left:18px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">ANELLA CAFE 大分店</div>
+  <div class="sub">日報</div>
+  <button class="logout" onclick="handleLogout()">ログアウト</button>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab(0)">日報を書く</button>
+  <button class="tab-btn" onclick="switchTab(1)">一覧</button>
+</div>
+
+<div class="wrap">
+
+<!-- ============ 書く ============ -->
+<div class="panel active" id="panel-write">
+
+  <div class="card">
+    <h2>📅 今月の設定<span class="opt">いつでも変えられる</span></h2>
+    <div class="row2">
+      <div>
+        <label>今月の目標日数</label>
+        <input type="number" id="s-target" min="0" inputmode="numeric" placeholder="例 300">
+      </div>
+      <div>
+        <label>土日1日あたりの想定人数</label>
+        <input type="number" id="s-weekend" min="0" inputmode="numeric" value="5">
+      </div>
+    </div>
+    <label>今月の休業日</label>
+    <div class="row2">
+      <div><input type="date" id="s-closed-pick"></div>
+      <div style="flex:0 0 96px"><button class="addbtn" style="margin-top:0;height:41px" onclick="addClosedDay()">追加</button></div>
+    </div>
+    <div class="closed-days" id="s-closed-list"></div>
+    <div class="hint">目標日数は毎月入れ直す。休業日は入れた分だけ「残り営業日」から引かれる（祝日は営業日として扱う）。</div>
+
+    <div class="calc" id="calc-box">
+      <div class="asof" id="calc-asof">—</div>
+      <div class="calc-grid">
+        <div class="calc-item"><div class="k">今月の累計日数</div><div class="v" id="c-total">—</div></div>
+        <div class="calc-item"><div class="k">目標までの残り日数</div><div class="v" id="c-remain">—</div></div>
+        <div class="calc-item"><div class="k">残り営業日で必要な人数<br>（平日）</div><div class="v" id="c-weekday">—<small>人/日</small></div></div>
+        <div class="calc-item"><div class="k">残り営業日で必要な人数<br>（土日）</div><div class="v" id="c-weekend">—<small>人/日</small></div></div>
+      </div>
+      <div class="calc-note" id="calc-note">—</div>
+    </div>
+  </div>
+
+  <div class="err-box" id="err-box"></div>
+
+  <div class="card">
+    <h2>✏️ 基本</h2>
+    <div class="row2">
+      <div>
+        <label>日付<span class="req">必須</span></label>
+        <input type="date" id="f-date">
+      </div>
+      <div>
+        <label>記入者<span class="req">必須</span></label>
+        <select id="f-author"></select>
+      </div>
+    </div>
+    <div class="hint" id="load-state">—</div>
+  </div>
+
+  <div class="card">
+    <h2>🐾 ふれあい<span class="opt">任意</span></h2>
+    <label>今日の様子・気づいたこと</label>
+    <textarea id="f-fureai" placeholder="お客さんの入り・猫犬の様子・気づいたこと"></textarea>
+  </div>
+
+  <div class="card">
+    <h2>✂️ トリミング<span class="opt">任意</span></h2>
+    <label>今日の様子・気づいたこと</label>
+    <textarea id="f-trimming" placeholder="予約の入り・施術で気づいたこと"></textarea>
+  </div>
+
+  <div class="card">
+    <h2>🏠 ペットホテル<span class="opt">任意</span></h2>
+    <label>今日の様子・気づいたこと</label>
+    <textarea id="f-pethotel" placeholder="お預かりの頭数・様子"></textarea>
+  </div>
+
+  <div class="card">
+    <h2>👥 就労</h2>
+    <div class="row2">
+      <div>
+        <label>今日の利用人数<span class="req">必須</span></label>
+        <input type="number" id="f-today" min="0" inputmode="numeric">
+      </div>
+      <div>
+        <label>今日の欠席者数<span class="req">必須</span></label>
+        <input type="number" id="f-absent" min="0" inputmode="numeric">
+      </div>
+    </div>
+
+    <label>電話した人数<span class="req">必須</span></label>
+    <input type="number" id="f-called" min="0" inputmode="numeric">
+    <div class="rowlist" id="called-list" style="margin-top:8px"></div>
+    <button class="addbtn" onclick="addName('called')">＋ 電話した人の名前を足す</button>
+
+    <label>振替が決まった人数<span class="req">必須</span></label>
+    <input type="number" id="f-furikae" min="0" inputmode="numeric">
+    <div class="rowlist" id="furikae-list" style="margin-top:8px"></div>
+    <button class="addbtn" onclick="addName('furikae')">＋ 振替が決まった人の名前を足す</button>
+
+    <label>欠席者ごとの理由と対処</label>
+    <div class="rowhead"><span>利用者名</span><span>理由</span><span>対処</span></div>
+    <div class="rowlist" id="absent-list"></div>
+    <button class="addbtn" onclick="addAbsentRow()">＋ 欠席者を足す</button>
+
+    <div class="row2" style="margin-top:12px">
+      <div>
+        <label>明日の予定人数<span class="req">必須</span></label>
+        <input type="number" id="f-tomorrow" min="0" inputmode="numeric">
+      </div>
+      <div>
+        <label>新規の問い合わせ・見学・体験<span class="req">必須</span></label>
+        <input type="number" id="f-inquiry" min="0" inputmode="numeric">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>💡 改善<span class="opt">任意</span></h2>
+    <label>今日気づいた改善点</label>
+    <textarea id="f-kaizen" placeholder="こうした方がいい、と思ったこと"></textarea>
+    <label>明日やること</label>
+    <textarea id="f-kaizen-tomorrow" placeholder="明日やると決めたこと"></textarea>
+  </div>
+
+  <div class="card">
+    <h2>📝 メモ<span class="opt">任意</span></h2>
+    <textarea id="f-memo" placeholder="その他"></textarea>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-save" id="btn-save" onclick="save('draft')">保存（下書き）</button>
+    <button class="btn btn-send" id="btn-send" onclick="save('submitted')">送信</button>
+  </div>
+  <div class="hint" style="text-align:center">下書きは未入力があっても保存できる。送信は必須項目が埋まってから。送信した後も直せる（直した記録が残る）。</div>
+</div>
+
+<!-- ============ 一覧 ============ -->
+<div class="panel" id="panel-list">
+  <div class="monthnav">
+    <button onclick="moveMonth(-1)">← 前の月</button>
+    <div class="now" id="list-month">—</div>
+    <button onclick="moveMonth(1)">次の月 →</button>
+  </div>
+  <div id="list-content"><div class="loading">読み込み中...</div></div>
+</div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   アネラカフェ大分店 日報
+   データ: Supabase（nippo_records / nippo_monthly_settings / nippo_edit_logs）
+   認証:  auth-guard.js（Supabase Auth・authenticated だけRLSを通る）
+   ============================================================ */
+
+const AUTHORS = ['平迫孝子', '須崎琴絵'];
+
+const NUM_FIELDS = {
+  shuro_today_count:    'f-today',
+  shuro_absent_count:   'f-absent',
+  shuro_called_count:   'f-called',
+  shuro_furikae_count:  'f-furikae',
+  shuro_tomorrow_count: 'f-tomorrow',
+  shuro_new_inquiry:    'f-inquiry',
+};
+const TEXT_FIELDS = {
+  fureai_note:      'f-fureai',
+  trimming_note:    'f-trimming',
+  pethotel_note:    'f-pethotel',
+  kaizen_point:     'f-kaizen',
+  kaizen_tomorrow:  'f-kaizen-tomorrow',
+  memo:             'f-memo',
+};
+const REQUIRED_LABEL = {
+  shuro_today_count:    '今日の利用人数',
+  shuro_absent_count:   '今日の欠席者数',
+  shuro_called_count:   '電話した人数',
+  shuro_furikae_count:  '振替が決まった人数',
+  shuro_tomorrow_count: '明日の予定人数',
+  shuro_new_inquiry:    '新規の問い合わせ・見学・体験',
+};
+
+let currentRecord = null;   // 読み込み済みの日報（無ければ null）
+let settings      = null;   // 今月の設定
+let closedDays    = [];     // ['2027-01-15', ...]
+let monthTotals   = 0;      // 当月の利用人数の合計
+let listYm        = ymOf(new Date());
+let busy          = false;
+
+/* ===== 起動 ===== */
+document.addEventListener('DOMContentLoaded', init);
+async function init() {
+  const sel = document.getElementById('f-author');
+  sel.innerHTML = AUTHORS.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+
+  document.getElementById('f-date').value = dateStr(new Date());
+  document.getElementById('f-date').addEventListener('change', onDateChange);
+  for (const id of Object.values(NUM_FIELDS)) {
+    document.getElementById(id).addEventListener('input', recalc);
+  }
+  document.getElementById('s-target').addEventListener('change', saveSettings);
+  document.getElementById('s-weekend').addEventListener('change', saveSettings);
+
+  addName('called'); addName('furikae'); addAbsentRow();
+  await onDateChange();
+}
+
+/* ===== 日付が変わったら、その日の日報と月の設定を読む ===== */
+async function onDateChange() {
+  const d = document.getElementById('f-date').value;
+  if (!d) return;
+  const ym = d.slice(0, 7);
+  setLoadState('読み込み中...');
+  await loadSettings(ym);
+  await loadRecord(d);
+  await loadMonthTotals(ym);
+  recalc();
+}
+
+async function loadSettings(ym) {
+  const { data, error } = await supabase
+    .from('nippo_monthly_settings').select('*').eq('year_month', ym).maybeSingle();
+  if (error) { toast('設定の読み込みに失敗: ' + error.message, true); return; }
+  settings = data;
+  closedDays = (data && Array.isArray(data.closed_days)) ? data.closed_days.slice() : [];
+  document.getElementById('s-target').value  = data && data.target_days != null ? data.target_days : '';
+  document.getElementById('s-weekend').value = data && data.weekend_target != null ? data.weekend_target : 5;
+  document.getElementById('s-closed-pick').value = '';
+  renderClosedDays();
+}
+
+async function loadRecord(d) {
+  const { data, error } = await supabase
+    .from('nippo_records').select('*').eq('report_date', d).maybeSingle();
+  if (error) { toast('日報の読み込みに失敗: ' + error.message, true); setLoadState('読み込めんかった'); return; }
+  currentRecord = data || null;
+  fillForm(data);
+  if (data) {
+    setLoadState(`この日の日報は保存済み（${data.status === 'submitted' ? '送信済み' : '下書き'}・記入者 ${data.author}）。直して保存し直せる。`);
+  } else {
+    setLoadState('この日の日報はまだ無い。新しく書く。');
+  }
+}
+
+async function loadMonthTotals(ym) {
+  const { from, to } = monthRange(ym);
+  const { data, error } = await supabase
+    .from('nippo_records').select('shuro_today_count').gte('report_date', from).lte('report_date', to);
+  monthTotals = error ? 0 : (data || []).reduce((s, r) => s + (r.shuro_today_count || 0), 0);
+}
+
+/* ===== フォームへ流し込む ===== */
+function fillForm(r) {
+  for (const [col, id] of Object.entries(TEXT_FIELDS)) document.getElementById(id).value = r && r[col] != null ? r[col] : '';
+  for (const [col, id] of Object.entries(NUM_FIELDS)) document.getElementById(id).value = r && r[col] != null ? r[col] : '';
+  if (r && r.author) document.getElementById('f-author').value = r.author;
+
+  renderNames('called',  r && Array.isArray(r.shuro_called_names)  ? r.shuro_called_names  : []);
+  renderNames('furikae', r && Array.isArray(r.shuro_furikae_names) ? r.shuro_furikae_names : []);
+  renderAbsent(r && Array.isArray(r.shuro_absent_details) ? r.shuro_absent_details : []);
+}
+
+/* ===== 行追加式の名前欄 ===== */
+function renderNames(kind, arr) {
+  const box = document.getElementById(kind + '-list');
+  box.innerHTML = '';
+  (arr.length ? arr : ['']).forEach(v => appendNameRow(kind, v));
+}
+function appendNameRow(kind, value) {
+  const box = document.getElementById(kind + '-list');
+  const div = document.createElement('div');
+  div.className = 'rowitem';
+  div.innerHTML = `<input type="text" placeholder="利用者名" value="${esc(value || '')}">
+                   <button class="del" title="この行を消す">×</button>`;
+  div.querySelector('.del').onclick = () => {
+    div.remove();
+    if (!box.children.length) appendNameRow(kind, '');
+  };
+  box.appendChild(div);
+}
+function addName(kind) { appendNameRow(kind, ''); }
+function getNames(kind) {
+  return [...document.querySelectorAll('#' + kind + '-list .rowitem input')]
+    .map(i => i.value.trim()).filter(Boolean);
+}
+
+/* ===== 欠席者ごとの理由と対処 ===== */
+function renderAbsent(arr) {
+  const box = document.getElementById('absent-list');
+  box.innerHTML = '';
+  (arr.length ? arr : [{}]).forEach(v => appendAbsentRow(v));
+}
+function appendAbsentRow(v) {
+  const box = document.getElementById('absent-list');
+  v = v || {};
+  const div = document.createElement('div');
+  div.className = 'rowitem';
+  div.innerHTML = `<input type="text" placeholder="利用者名" value="${esc(v.name || '')}">
+                   <input type="text" placeholder="理由" value="${esc(v.reason || '')}">
+                   <input type="text" placeholder="対処" value="${esc(v.action || '')}">
+                   <button class="del" title="この行を消す">×</button>`;
+  div.querySelector('.del').onclick = () => {
+    div.remove();
+    if (!box.children.length) appendAbsentRow({});
+  };
+  box.appendChild(div);
+}
+function addAbsentRow() { appendAbsentRow({}); }
+function getAbsentDetails() {
+  return [...document.querySelectorAll('#absent-list .rowitem')].map(row => {
+    const [n, r, a] = [...row.querySelectorAll('input')].map(i => i.value.trim());
+    return { name: n, reason: r, action: a };
+  }).filter(o => o.name || o.reason || o.action);
+}
+
+/* ===== 休業日 ===== */
+function renderClosedDays() {
+  const box = document.getElementById('s-closed-list');
+  closedDays.sort();
+  box.innerHTML = closedDays.length
+    ? closedDays.map(d => `<span class="closed-chip">${esc(fmtMD(d))}<button onclick="removeClosedDay('${esc(d)}')">×</button></span>`).join('')
+    : '<span style="font-size:12px;color:var(--sub)">まだ無し</span>';
+}
+async function addClosedDay() {
+  const v = document.getElementById('s-closed-pick').value;
+  if (!v) { toast('日付を選んでから押して', true); return; }
+  const ym = document.getElementById('f-date').value.slice(0, 7);
+  if (v.slice(0, 7) !== ym) { toast('今開いちょる月（' + ym + '）の日付だけ入れられるっちゃ', true); return; }
+  if (closedDays.includes(v)) { toast('もう入っちょる', true); return; }
+  closedDays.push(v);
+  renderClosedDays();
+  await saveSettings();
+  recalc();
+}
+async function removeClosedDay(d) {
+  closedDays = closedDays.filter(x => x !== d);
+  renderClosedDays();
+  await saveSettings();
+  recalc();
+}
+
+async function saveSettings() {
+  const d = document.getElementById('f-date').value;
+  if (!d) return;
+  const ym = d.slice(0, 7);
+  const t = document.getElementById('s-target').value;
+  const w = document.getElementById('s-weekend').value;
+  const payload = {
+    year_month:     ym,
+    target_days:    t === '' ? null : Number(t),
+    weekend_target: w === '' ? 5   : Number(w),
+    closed_days:    closedDays,
+  };
+  const { data, error } = await supabase
+    .from('nippo_monthly_settings').upsert(payload, { onConflict: 'year_month' }).select().maybeSingle();
+  if (error) { toast('設定の保存に失敗: ' + error.message, true); return; }
+  settings = data;
+  recalc();
+}
+
+/* ============================================================
+   自動計算
+   ============================================================ */
+function recalc() {
+  const d = document.getElementById('f-date').value;
+  if (!d) return;
+  const [y, m, day] = d.split('-').map(Number);
+  const daysInMonth = new Date(y, m, 0).getDate();
+
+  // 画面で打っとる途中の「今日の利用人数」も累計に入れる（保存前でも進捗が見えるように）
+  const typed = numOrNull('f-today');
+  const savedToday = currentRecord ? (currentRecord.shuro_today_count || 0) : 0;
+  const total = monthTotals - savedToday + (typed || 0);
+
+  const targetDays    = numOrNull('s-target');
+  const weekendTarget = numOrNull('s-weekend');
+  const wt = weekendTarget == null ? 5 : weekendTarget;
+
+  // 残り日数（明日以降）
+  const remainDays = daysInMonth - day;
+  // 休業日のうち残っている数（明日以降）
+  const closedLeft = closedDays.filter(c => {
+    const [cy, cm, cd] = c.split('-').map(Number);
+    return cy === y && cm === m && cd > day;
+  });
+  const openDaysLeft = remainDays - closedLeft.length;
+
+  // 土日の残り日数（休業日は除く）
+  let weekendLeft = 0;
+  for (let dd = day + 1; dd <= daysInMonth; dd++) {
+    const s = `${y}-${pad(m)}-${pad(dd)}`;
+    if (closedDays.includes(s)) continue;
+    const w = new Date(y, m - 1, dd).getDay();
+    if (w === 0 || w === 6) weekendLeft++;
+  }
+  const weekdayLeft = openDaysLeft - weekendLeft;
+
+  const remainToTarget = targetDays == null ? null : targetDays - total;
+
+  document.getElementById('c-total').textContent  = total;
+  document.getElementById('c-remain').textContent = remainToTarget == null ? '—' : remainToTarget;
+  document.getElementById('c-weekend').innerHTML  = wt + '<small>人/日</small>';
+
+  let weekdayNeed = '—';
+  if (remainToTarget != null) {
+    if (weekdayLeft <= 0) {
+      weekdayNeed = '—';
+    } else {
+      const v = Math.ceil((remainToTarget - weekendLeft * wt) / weekdayLeft);
+      weekdayNeed = Math.max(0, v);
+    }
+  }
+  document.getElementById('c-weekday').innerHTML =
+    (weekdayNeed === '—' ? '—' : weekdayNeed) + '<small>人/日</small>';
+
+  document.getElementById('calc-asof').textContent = `${m}月${day}日時点`;
+  const parts = [
+    `残り営業日 ${Math.max(0, openDaysLeft)}日（平日 ${Math.max(0, weekdayLeft)}日・土日 ${weekendLeft}日）`,
+  ];
+  if (closedLeft.length) parts.push(`休業日 ${closedLeft.length}日を引いちょる`);
+  if (targetDays == null) parts.push('※「今月の目標日数」を入れると必要人数が出る');
+  if (weekdayLeft <= 0 && targetDays != null) parts.push('※平日の残りが0日やけん平日の必要人数は出せん');
+  document.getElementById('calc-note').textContent = parts.join(' / ');
+}
+
+/* ============================================================
+   保存・送信
+   ============================================================ */
+function collect(status) {
+  const o = {
+    report_date: document.getElementById('f-date').value,
+    author:      document.getElementById('f-author').value,
+    status,
+    shuro_called_names:   getNames('called'),
+    shuro_furikae_names:  getNames('furikae'),
+    shuro_absent_details: getAbsentDetails(),
+  };
+  for (const [col, id] of Object.entries(TEXT_FIELDS)) {
+    const v = document.getElementById(id).value.trim();
+    o[col] = v === '' ? null : v;
+  }
+  for (const [col, id] of Object.entries(NUM_FIELDS)) o[col] = numOrNull(id);
+  return o;
+}
+
+function validate(o) {
+  const ng = [];
+  if (!o.report_date) ng.push('日付');
+  if (!o.author) ng.push('記入者');
+  for (const [col, label] of Object.entries(REQUIRED_LABEL)) {
+    if (o[col] == null) ng.push(label);
+  }
+  if ((o.shuro_called_count || 0) >= 1 && o.shuro_called_names.length === 0)
+    ng.push('電話した人の名前（電話した人数が1以上やけん必要）');
+  if ((o.shuro_furikae_count || 0) >= 1 && o.shuro_furikae_names.length === 0)
+    ng.push('振替が決まった人の名前（振替が1以上やけん必要）');
+  if ((o.shuro_absent_count || 0) >= 1) {
+    const full = o.shuro_absent_details.filter(x => x.name && x.reason && x.action);
+    if (full.length === 0) ng.push('欠席者ごとの理由と対処（利用者名・理由・対処の3つとも入れる）');
+  }
+  return ng;
+}
+
+function showErrors(ng) {
+  const box = document.getElementById('err-box');
+  if (!ng.length) { box.classList.remove('show'); box.innerHTML = ''; return; }
+  box.innerHTML = '送信できんかった。ここが足りちょらん：<ul>' +
+    ng.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>';
+  box.classList.add('show');
+  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+async function save(status) {
+  if (busy) return;
+  const o = collect(status);
+
+  if (status === 'submitted') {
+    const ng = validate(o);
+    if (ng.length) { showErrors(ng); return; }
+  }
+  showErrors([]);
+
+  busy = true;
+  const bS = document.getElementById('btn-save'), bD = document.getElementById('btn-send');
+  bS.disabled = bD.disabled = true;
+  const keep = status === 'draft' ? bS.textContent : bD.textContent;
+  (status === 'draft' ? bS : bD).textContent = '保存中...';
+
+  try {
+    if (currentRecord) {
+      // --- 更新：先に差分を取って編集履歴に残す ---
+      const changes = diff(currentRecord, o);
+      if (status === 'submitted' && currentRecord.status !== 'submitted') o.submitted_at = new Date().toISOString();
+      const { data, error } = await supabase
+        .from('nippo_records').update(o).eq('id', currentRecord.id).select().maybeSingle();
+      if (error) throw error;
+
+      if (Object.keys(changes).length) {
+        const { error: le } = await supabase.from('nippo_edit_logs').insert({
+          record_id: currentRecord.id,
+          edited_by: o.author,
+          field_changes: changes,
+        });
+        if (le) toast('保存はできたが履歴が残らんかった: ' + le.message, true);
+      }
+      currentRecord = data;
+    } else {
+      // --- 新規 ---
+      if (status === 'submitted') o.submitted_at = new Date().toISOString();
+      const { data, error } = await supabase
+        .from('nippo_records').insert(o).select().maybeSingle();
+      if (error) throw error;
+      currentRecord = data;
+    }
+
+    await loadMonthTotals(o.report_date.slice(0, 7));
+    recalc();
+    setLoadState(`この日の日報は保存済み（${status === 'submitted' ? '送信済み' : '下書き'}・記入者 ${currentRecord.author}）。直して保存し直せる。`);
+    toast(status === 'submitted' ? '日報を送信したっちゃ！ ✓' : '下書きで保存したが ✓');
+  } catch (e) {
+    toast('保存に失敗: ' + (e.message || e), true);
+  } finally {
+    busy = false;
+    bS.disabled = bD.disabled = false;
+    (status === 'draft' ? bS : bD).textContent = keep;
+  }
+}
+
+/* 変更前後の差分（jsonb は中身で比べる） */
+function diff(before, after) {
+  const out = {};
+  for (const k of Object.keys(after)) {
+    if (k === 'submitted_at') continue;
+    const b = before[k] == null ? null : before[k];
+    const a = after[k]  == null ? null : after[k];
+    const same = (typeof b === 'object' || typeof a === 'object')
+      ? JSON.stringify(b) === JSON.stringify(a)
+      : String(b) === String(a);
+    if (!same) out[k] = { before: b, after: a };
+  }
+  return out;
+}
+
+/* ============================================================
+   一覧
+   ============================================================ */
+function switchTab(i) {
+  document.querySelectorAll('.tab-btn').forEach((b, n) => b.classList.toggle('active', n === i));
+  document.getElementById('panel-write').classList.toggle('active', i === 0);
+  document.getElementById('panel-list').classList.toggle('active', i === 1);
+  if (i === 1) { listYm = document.getElementById('f-date').value.slice(0, 7) || ymOf(new Date()); loadList(); }
+}
+function moveMonth(step) {
+  const [y, m] = listYm.split('-').map(Number);
+  const d = new Date(y, m - 1 + step, 1);
+  listYm = ymOf(d);
+  loadList();
+}
+
+async function loadList() {
+  const box = document.getElementById('list-content');
+  const [y, m] = listYm.split('-').map(Number);
+  document.getElementById('list-month').textContent = `${y}年${m}月`;
+  box.innerHTML = '<div class="loading">読み込み中...</div>';
+
+  const { from, to } = monthRange(listYm);
+  const { data, error } = await supabase
+    .from('nippo_records').select('*')
+    .gte('report_date', from).lte('report_date', to)
+    .order('report_date', { ascending: false });
+
+  if (error) { box.innerHTML = `<div class="empty">読み込めんかった：${esc(error.message)}</div>`; return; }
+  if (!data || !data.length) { box.innerHTML = '<div class="empty">この月の日報はまだ無いっちゃ</div>'; return; }
+
+  const sum = data.reduce((s, r) => s + (r.shuro_today_count || 0), 0);
+  box.innerHTML =
+    `<div class="card" style="padding:11px 14px;margin-bottom:12px">
+       <div style="font-size:12px;color:var(--sub)">この月の累計日数</div>
+       <div style="font-size:22px;font-weight:700;color:var(--accent)">${sum}<small style="font-size:12px;font-weight:400;color:var(--sub)">（${data.length}日分）</small></div>
+     </div>` +
+    data.map(r => rowHtml(r)).join('');
+}
+
+function rowHtml(r) {
+  const st = r.status === 'submitted'
+    ? '<span class="status-badge st-submitted">送信済み</span>'
+    : '<span class="status-badge st-draft">下書き</span>';
+  const abs = (r.shuro_absent_details || []).filter(x => x && (x.name || x.reason || x.action));
+  const sec = (t, v) => v ? `<h4>${t}</h4><p>${esc(v)}</p>` : '';
+  return `
+  <div class="listrow" onclick="this.classList.toggle('open')">
+    <div class="top">
+      <span class="date">${esc(fmtFull(r.report_date))}</span>
+      ${st}
+    </div>
+    <div class="nums">${esc(r.author)}　利用 ${nz(r.shuro_today_count)}人 / 欠席 ${nz(r.shuro_absent_count)}人 / 振替 ${nz(r.shuro_furikae_count)}人</div>
+    <div class="detail" onclick="event.stopPropagation()">
+      <h4>就労</h4>
+      <p>利用 ${nz(r.shuro_today_count)}人・欠席 ${nz(r.shuro_absent_count)}人・電話 ${nz(r.shuro_called_count)}人・振替 ${nz(r.shuro_furikae_count)}人
+明日の予定 ${nz(r.shuro_tomorrow_count)}人・新規 ${nz(r.shuro_new_inquiry)}件</p>
+      ${(r.shuro_called_names || []).length ? `<h4>電話した人</h4><p>${esc((r.shuro_called_names||[]).join('、'))}</p>` : ''}
+      ${(r.shuro_furikae_names || []).length ? `<h4>振替が決まった人</h4><p>${esc((r.shuro_furikae_names||[]).join('、'))}</p>` : ''}
+      ${abs.length ? `<h4>欠席者ごとの理由と対処</h4><table>${abs.map(x=>`<tr><td>${esc(x.name||'')}</td><td>${esc(x.reason||'')}</td><td>${esc(x.action||'')}</td></tr>`).join('')}</table>` : ''}
+      ${sec('ふれあい', r.fureai_note)}
+      ${sec('トリミング', r.trimming_note)}
+      ${sec('ペットホテル', r.pethotel_note)}
+      ${sec('今日気づいた改善点', r.kaizen_point)}
+      ${sec('明日やること', r.kaizen_tomorrow)}
+      ${sec('メモ', r.memo)}
+      <button class="editbtn" onclick="openForEdit('${esc(r.report_date)}')">この日報を直す</button>
+    </div>
+  </div>`;
+}
+
+async function openForEdit(d) {
+  document.getElementById('f-date').value = d;
+  switchTab(0);
+  await onDateChange();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============================================================
+   ユーティリティ
+   ============================================================ */
+function pad(n){ return String(n).padStart(2,'0'); }
+function dateStr(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function ymOf(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; }
+function monthRange(ym){
+  const [y,m] = ym.split('-').map(Number);
+  return { from: `${y}-${pad(m)}-01`, to: `${y}-${pad(m)}-${pad(new Date(y,m,0).getDate())}` };
+}
+function fmtMD(s){ const [y,m,d]=s.split('-').map(Number); return `${m}/${d}`; }
+function fmtFull(s){
+  const [y,m,d] = s.split('-').map(Number);
+  const w = '日月火水木金土'[new Date(y,m-1,d).getDay()];
+  return `${m}月${d}日（${w}）`;
+}
+function numOrNull(id){ const v = document.getElementById(id).value; return v === '' ? null : Number(v); }
+function nz(v){ return v == null ? '—' : v; }
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function setLoadState(t){ document.getElementById('load-state').textContent = t; }
+let toastTimer = null;
+function toast(msg, isErr){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = 'toast'; }, 3200);
+}
+async function handleLogout(){
+  const c = (window.__anellaAuth && window.__anellaAuth.client) || window.supabase;
+  await c.auth.signOut();
+  location.reload();
+}
+</script>
+</body>
+</html>

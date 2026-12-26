@@ -1065,7 +1065,7 @@ async function renderCalendar() {
   const lastD = new Date(y, m + 1, 0).getDate();
   const mTo   = `${y}-${String(m + 1).padStart(2, '0')}-${String(lastD).padStart(2, '0')}`;
   availabilityCache = {};
-  await loadAvailability(mFrom, mTo);
+  const calAvailOk = await loadAvailability(mFrom, mTo);
   // 月を素早く切り替えた場合、古い取得結果で描画しない
   if (token !== calRenderToken) return;
 
@@ -1106,7 +1106,8 @@ async function renderCalendar() {
     if (dow === 6) cls += ' sat';
     if (date.getTime() === today.getTime()) cls += ' today';
     const inRange = (date >= today && date <= maxDate);
-    const full = inRange && isDayFull(dateStr);
+    // 空き状況が取れなかった月は、どの日も押せないようにする（開けたままにしない）
+    const full = inRange && (!calAvailOk || isDayFull(dateStr));
     if (!inRange || full) cls += ' disabled';
     if (dateStr === fd.visitDate) cls += ' selected';
     el.className = cls;
@@ -1116,6 +1117,17 @@ async function renderCalendar() {
       el.onclick = () => selectDate(dateStr, el);
     }
     grid.appendChild(el);
+  }
+
+  if (!calAvailOk) {
+    const note = document.createElement('div');
+    note.style.gridColumn = '1/-1';
+    note.style.textAlign = 'center';
+    note.style.color = 'var(--warn)';
+    note.style.padding = '12px 4px 0';
+    note.style.fontSize = '13px';
+    note.textContent = '空き状況を取得できませんでした。通信環境をご確認のうえ、画面を開き直してください。';
+    grid.appendChild(note);
   }
 }
 
@@ -1147,11 +1159,25 @@ async function loadTimeSlots() {
 
   // 常に最新を取得し直す（他のお客様の予約・管理側のブロックを反映するため）
   delete availabilityCache[fd.visitDate];
-  await loadAvailability(fd.visitDate, fd.visitDate);
+  const availOk = await loadAvailability(fd.visitDate, fd.visitDate);
 
   loading.style.display = 'none';
   grid.style.display = 'grid';
   grid.innerHTML = '';
+
+  // 空き状況が取れなかった時は、どの時間も選ばせない。
+  // （ここで素通りさせると、管理側でブロックした時間まで予約できてしまう）
+  if (!availOk) {
+    fd.visitTime = '';
+    const msg = document.createElement('div');
+    msg.style.gridColumn = '1/-1';
+    msg.style.textAlign = 'center';
+    msg.style.color = 'var(--warn)';
+    msg.style.padding = '16px';
+    msg.textContent = '空き状況を取得できませんでした。通信環境をご確認のうえ、日付を選び直してください。';
+    grid.appendChild(msg);
+    return;
+  }
 
   const day = availabilityCache[fd.visitDate] || { blocked: [], booked: [] };
   const openSlots = availableSlots(day.blocked, day.booked);
@@ -1294,6 +1320,25 @@ async function submitReservation() {
   document.getElementById('loadingOverlay').classList.add('active');
 
   try {
+    // 送信の直前にもう一度、その枠が空いているか確かめる。
+    // （画面を開いたまま置いていた間に、管理側でブロックされたり他のお客様が
+    //   先に予約したりしても、そのまま入ってしまうのを防ぐ）
+    const recheck = await supabase.rpc('get_availability_slots', { p_from: fd.visitDate, p_to: fd.visitDate });
+    if (recheck.error || !Array.isArray(recheck.data)) {
+      const e1 = new Error('availability check failed');
+      e1.userMessage = '空き状況を確認できませんでした。通信環境をご確認のうえ、もう一度お試しください。';
+      throw e1;
+    }
+    const rcBlocked = [], rcBooked = [];
+    recheck.data.forEach(r => {
+      (r.kind === 'block' ? rcBlocked : rcBooked).push(Number(r.hour));
+    });
+    if (!availableSlots(rcBlocked, rcBooked).includes(fd.visitTime)) {
+      const e2 = new Error('slot no longer available');
+      e2.userMessage = '申し訳ございません。ただいまこの日時はご予約いただけなくなりました。お手数ですが日時を選び直してください。（097-594-9770）';
+      throw e2;
+    }
+
     // 予約番号生成（SECURITY DEFINER RPCでRLSをバイパスしてカウント取得）
     const dateStr = fd.visitDate.replace(/-/g, '');
     const { data: countData } = await supabase.rpc('count_reservations_by_date', { p_date: fd.visitDate });
@@ -1358,7 +1403,7 @@ async function submitReservation() {
 
   } catch (e) {
     document.getElementById('loadingOverlay').classList.remove('active');
-    showErr(6, '送信に失敗しました。時間をおいて再度お試しいただくか、お電話でご予約ください。（097-594-9770）');
+    showErr(6, (e && e.userMessage) ? e.userMessage : '送信に失敗しました。時間をおいて再度お試しいただくか、お電話でご予約ください。（097-594-9770）');
   }
 }
 

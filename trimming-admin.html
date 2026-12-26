@@ -1197,13 +1197,25 @@ async function saveMemo() {
       const TIME_SLOTS_ADMIN = ['10:00','11:00','12:00','13:00','14:00','15:00'];
 
       // 古いブロック設定を削除
+      // ※この予約ぶんの時間帯（来店時刻から4時間）だけを消す。
+      //   日付でまとめて消すと、同じ日に入れてあった終日ブロック（定休・シフト休）まで
+      //   巻き添えで消えて、ブロックしたはずの日がお客様から予約できるようになる。
       if (oldStaff) {
         const oldStaffList = oldStaff === 'どちらでもいい' ? ['牧', '椛田'] : [oldStaff];
-        await supabase
-          .from('blocked_times')
-          .delete()
-          .eq('block_date', date)
-          .in('staff', oldStaffList);
+        const ownTimes = TIME_SLOTS_ADMIN
+          .filter(slot => {
+            const h = parseInt(slot.slice(0, 2));
+            return timeHour <= h && h < timeHour + 4;
+          })
+          .map(slot => slot + ':00');
+        if (ownTimes.length > 0) {
+          await supabase
+            .from('blocked_times')
+            .delete()
+            .eq('block_date', date)
+            .in('staff', oldStaffList)
+            .in('block_time', ownTimes);
+        }
       }
 
       // 新しいブロック設定を追加
@@ -1218,7 +1230,7 @@ async function saveMemo() {
                 block_date: date,
                 block_time: slot + ':00',
                 staff: s,
-                reason: null
+                reason: '予約: ' + (currentResData.course || '')
               });
             }
           });

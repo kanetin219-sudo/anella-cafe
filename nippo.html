@@ -705,13 +705,27 @@ async function save(status) {
     await loadMonthTotals(o.report_date.slice(0, 7));
     recalc();
     setLoadState(`この日の日報は保存済み（${status === 'submitted' ? '送信済み' : '下書き'}・記入者 ${currentRecord.author}）。直して保存し直せる。`);
-    toast(status === 'submitted' ? '日報を送信したっちゃ！ ✓' : '下書きで保存したが ✓');
+    if (status === 'submitted') toast('日報を送信しました ✓' + await notifyLine(currentRecord.id));
+    else toast('下書きで保存しました ✓');
   } catch (e) {
     toast('保存に失敗: ' + (e.message || e), true);
   } finally {
     busy = false;
     bS.disabled = bD.disabled = false;
     (status === 'draft' ? bS : bD).textContent = keep;
+  }
+}
+
+/* 社員のグループLINEへ投稿（1つの日報につき1回だけ。名前と欠席理由は載らない） */
+async function notifyLine(id) {
+  try {
+    const { data, error } = await supabase.functions.invoke('nippo-notify', { body: { id } });
+    if (error) return '（LINEには届いていません）';
+    if (data.sent) return '（LINEにも投稿しました）';
+    if (data.reason === 'already') return '';
+    return '（LINEには届いていません）';
+  } catch (e) {
+    return '（LINEには届いていません）';
   }
 }
 

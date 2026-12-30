@@ -87,12 +87,9 @@
   .calc-item .v small{font-size:12px; font-weight:400; color:var(--sub); margin-left:2px}
   .calc-note{font-size:11px; color:var(--sub); margin-top:9px; line-height:1.6}
 
-  .closed-days{display:flex; flex-wrap:wrap; gap:6px; margin-top:7px}
-  .closed-chip{
-    background:var(--bg); border:1px solid var(--line); border-radius:999px;
-    padding:4px 9px; font-size:12px; color:var(--sub); display:flex; align-items:center; gap:5px;
-  }
-  .closed-chip button{border:none; background:none; color:var(--warn); cursor:pointer; font-size:14px; padding:0; line-height:1; font-family:inherit}
+  .set-main{font-size:15px; font-weight:700; color:var(--text)}
+  .set-main b{font-size:30px; color:var(--accent); margin:0 3px 0 10px; line-height:1.2}
+  .set-sub{font-size:13px; color:var(--sub); line-height:1.7; margin:2px 0 8px}
 
   .actions{display:flex; gap:10px; margin-top:4px}
   .btn{
@@ -169,25 +166,41 @@
 <div class="panel active" id="panel-write">
 
   <div class="card">
-    <h2>📅 今月の設定<span class="opt">いつでも変えられる</span></h2>
+    <h2>📅 <span id="s-title">今月の目標</span></h2>
     <div style="margin:2px 0 10px;padding:8px 12px;border-left:4px solid var(--accent);background:var(--bg);font-size:14px;font-weight:700;line-height:1.6">利用数目標の記入は毎月5日まで</div>
-    <div class="row2">
-      <div>
-        <label>今月の目標日数</label>
-        <input type="number" id="s-target" min="0" inputmode="numeric" placeholder="例 300">
-      </div>
-      <div>
-        <label>土日1日あたりの想定人数</label>
-        <input type="number" id="s-weekend" min="0" inputmode="numeric" value="5">
-      </div>
+
+    <!-- 保存済みの月はこちらだけ出る -->
+    <div id="s-view" style="display:none">
+      <div class="set-main"><span id="v-label"></span><b id="v-target"></b><small>日</small></div>
+      <div class="set-sub" id="v-sub"></div>
+      <button class="addbtn" onclick="openSettings()">変更する</button>
     </div>
-    <label>今月の休業日</label>
-    <div class="row2">
-      <div><input type="date" id="s-closed-pick"></div>
-      <div style="flex:0 0 96px"><button class="addbtn" style="margin-top:0;height:41px" onclick="addClosedDay()">追加</button></div>
+
+    <!-- まだ入れていない月・変更する時だけ出る -->
+    <div id="s-form">
+      <div class="row2">
+        <div>
+          <label id="l-target">今月の目標日数</label>
+          <input type="number" id="s-target" min="0" inputmode="numeric" placeholder="例 300">
+        </div>
+        <div>
+          <label id="l-business">今月の営業日数</label>
+          <input type="number" id="s-business" min="1" max="31" inputmode="numeric" placeholder="例 28">
+        </div>
+      </div>
+      <div class="row2" style="margin-top:12px">
+        <div>
+          <label>平日1日の想定人数</label>
+          <input type="number" id="s-weekday" min="0" inputmode="numeric" placeholder="例 12">
+        </div>
+        <div>
+          <label>土日1日の想定人数</label>
+          <input type="number" id="s-weekend" min="0" inputmode="numeric" value="5">
+        </div>
+      </div>
+      <div class="hint" id="s-hint"></div>
+      <button class="btn btn-send" id="s-save" style="width:100%;margin-top:10px" onclick="saveSettings()">保存</button>
     </div>
-    <div class="closed-days" id="s-closed-list"></div>
-    <div class="hint">目標日数は毎月入れ直す。休業日は入れた分だけ「残り営業日」から引かれる（祝日は営業日として扱う）。</div>
 
     <div class="calc" id="calc-box">
       <div class="asof" id="calc-asof">—</div>
@@ -346,8 +359,8 @@ const REQUIRED_LABEL = {
 
 let currentRecord = null;   // 読み込み済みの日報（無ければ null）
 let settings      = null;   // 今月の設定
-let closedDays    = [];     // ['2027-01-15', ...]
 let monthTotals   = 0;      // 当月の利用人数の合計
+let monthDates    = [];     // 当月で日報がある日付
 let listYm        = ymOf(new Date());
 let busy          = false;
 
@@ -362,8 +375,9 @@ async function init() {
   for (const id of Object.values(NUM_FIELDS)) {
     document.getElementById(id).addEventListener('input', recalc);
   }
-  document.getElementById('s-target').addEventListener('change', saveSettings);
-  document.getElementById('s-weekend').addEventListener('change', saveSettings);
+  for (const id of ['s-target', 's-business', 's-weekday', 's-weekend']) {
+    document.getElementById(id).addEventListener('input', recalc);
+  }
 
   addName('called'); addName('furikae'); addAbsentRow();
   await onDateChange();
@@ -386,11 +400,35 @@ async function loadSettings(ym) {
     .from('nippo_monthly_settings').select('*').eq('year_month', ym).maybeSingle();
   if (error) { toast('設定の読み込みに失敗: ' + error.message, true); return; }
   settings = data;
-  closedDays = (data && Array.isArray(data.closed_days)) ? data.closed_days.slice() : [];
-  document.getElementById('s-target').value  = data && data.target_days != null ? data.target_days : '';
-  document.getElementById('s-weekend').value = data && data.weekend_target != null ? data.weekend_target : 5;
-  document.getElementById('s-closed-pick').value = '';
-  renderClosedDays();
+  showSettings(ym);
+}
+
+/* 月ごとの設定。目標と営業日数が入っている月は結果だけ、無い月は入力欄を出す */
+function showSettings(ym) {
+  const mon = Number(ym.slice(5, 7)) + '月';
+  const r = settings || {};
+  const set = (id, v) => { document.getElementById(id).value = v == null ? '' : v; };
+  set('s-target',   r.target_days);
+  set('s-business', r.business_days);
+  set('s-weekday',  r.weekday_target);
+  set('s-weekend',  r.weekend_target == null ? 5 : r.weekend_target);
+
+  document.getElementById('s-title').textContent    = mon + 'の目標';
+  document.getElementById('l-target').textContent   = mon + 'の目標日数';
+  document.getElementById('l-business').textContent = mon + 'の営業日数';
+  document.getElementById('s-hint').textContent     = `${mon}に1回入れて保存すれば、${mon}の間は入れ直さなくて大丈夫です。`;
+  document.getElementById('v-label').textContent    = mon + 'の目標日数';
+  document.getElementById('v-target').textContent   = r.target_days == null ? '' : r.target_days;
+  document.getElementById('v-sub').textContent =
+    `営業日数 ${r.business_days}日 / 想定人数 平日 ${r.weekday_target == null ? '未記入' : r.weekday_target + '人'}・土日 ${r.weekend_target}人`;
+
+  const done = r.target_days != null && r.business_days != null;
+  document.getElementById('s-view').style.display = done ? '' : 'none';
+  document.getElementById('s-form').style.display = done ? 'none' : '';
+}
+function openSettings() {
+  document.getElementById('s-view').style.display = 'none';
+  document.getElementById('s-form').style.display = '';
 }
 
 async function loadRecord(d) {
@@ -409,7 +447,8 @@ async function loadRecord(d) {
 async function loadMonthTotals(ym) {
   const { from, to } = monthRange(ym);
   const { data, error } = await supabase
-    .from('nippo_records').select('shuro_today_count').gte('report_date', from).lte('report_date', to);
+    .from('nippo_records').select('report_date, shuro_today_count').gte('report_date', from).lte('report_date', to);
+  monthDates  = error ? [] : (data || []).map(r => r.report_date);
   monthTotals = error ? 0 : (data || []).reduce((s, r) => s + (r.shuro_today_count || 0), 0);
 }
 
@@ -477,49 +516,31 @@ function getAbsentDetails() {
   }).filter(o => o.name || o.reason || o.action);
 }
 
-/* ===== 休業日 ===== */
-function renderClosedDays() {
-  const box = document.getElementById('s-closed-list');
-  closedDays.sort();
-  box.innerHTML = closedDays.length
-    ? closedDays.map(d => `<span class="closed-chip">${esc(fmtMD(d))}<button onclick="removeClosedDay('${esc(d)}')">×</button></span>`).join('')
-    : '<span style="font-size:12px;color:var(--sub)">まだ無し</span>';
-}
-async function addClosedDay() {
-  const v = document.getElementById('s-closed-pick').value;
-  if (!v) { toast('日付を選んでから押して', true); return; }
-  const ym = document.getElementById('f-date').value.slice(0, 7);
-  if (v.slice(0, 7) !== ym) { toast('今開いちょる月（' + ym + '）の日付だけ入れられるっちゃ', true); return; }
-  if (closedDays.includes(v)) { toast('もう入っちょる', true); return; }
-  closedDays.push(v);
-  renderClosedDays();
-  await saveSettings();
-  recalc();
-}
-async function removeClosedDay(d) {
-  closedDays = closedDays.filter(x => x !== d);
-  renderClosedDays();
-  await saveSettings();
-  recalc();
-}
-
+/* ===== 月ごとの設定を保存 ===== */
 async function saveSettings() {
   const d = document.getElementById('f-date').value;
   if (!d) return;
   const ym = d.slice(0, 7);
-  const t = document.getElementById('s-target').value;
-  const w = document.getElementById('s-weekend').value;
+  const mon = Number(ym.slice(5, 7)) + '月';
+  const last = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate();
+  const t = numOrNull('s-target'), b = numOrNull('s-business');
+  const wd = numOrNull('s-weekday'), we = numOrNull('s-weekend');
+  if (t == null) { toast(mon + 'の目標日数を入れてください', true); return; }
+  if (b == null || b < 1 || b > last) { toast(`${mon}の営業日数は1〜${last}で入れてください`, true); return; }
   const payload = {
     year_month:     ym,
-    target_days:    t === '' ? null : Number(t),
-    weekend_target: w === '' ? 5   : Number(w),
-    closed_days:    closedDays,
+    target_days:    t,
+    business_days:  b,
+    weekday_target: wd,
+    weekend_target: we == null ? 5 : we,
   };
   const { data, error } = await supabase
     .from('nippo_monthly_settings').upsert(payload, { onConflict: 'year_month' }).select().maybeSingle();
   if (error) { toast('設定の保存に失敗: ' + error.message, true); return; }
   settings = data;
+  showSettings(ym);
   recalc();
+  toast(mon + 'の目標を保存しました');
 }
 
 /* ============================================================
@@ -540,23 +561,18 @@ function recalc() {
   const weekendTarget = numOrNull('s-weekend');
   const wt = weekendTarget == null ? 5 : weekendTarget;
 
-  // 残り日数（明日以降）
-  const remainDays = daysInMonth - day;
-  // 休業日のうち残っている数（明日以降）
-  const closedLeft = closedDays.filter(c => {
-    const [cy, cm, cd] = c.split('-').map(Number);
-    return cy === y && cm === m && cd > day;
-  });
-  const openDaysLeft = remainDays - closedLeft.length;
-
-  // 土日の残り日数（休業日は除く）
+  // 明日以降の暦の日数と、そのうちの土日
+  const calLeft = daysInMonth - day;
   let weekendLeft = 0;
   for (let dd = day + 1; dd <= daysInMonth; dd++) {
-    const s = `${y}-${pad(m)}-${pad(dd)}`;
-    if (closedDays.includes(s)) continue;
     const w = new Date(y, m - 1, dd).getDay();
     if (w === 0 || w === 6) weekendLeft++;
   }
+  // 残り営業日 = 営業日数 − 日報を書いた日数（今日を含む）。日報の書き忘れがあっても暦の残りは超えない
+  const businessDays = numOrNull('s-business');
+  const written = monthDates.filter(x => x < d).length + (currentRecord || typed != null ? 1 : 0);
+  const openDaysLeft = businessDays == null ? calLeft : Math.max(0, Math.min(calLeft, businessDays - written));
+  weekendLeft = Math.min(weekendLeft, openDaysLeft);
   const weekdayLeft = openDaysLeft - weekendLeft;
 
   const remainToTarget = targetDays == null ? null : targetDays - total;
@@ -581,9 +597,18 @@ function recalc() {
   const parts = [
     `残り営業日 ${Math.max(0, openDaysLeft)}日（平日 ${Math.max(0, weekdayLeft)}日・土日 ${weekendLeft}日）`,
   ];
-  if (closedLeft.length) parts.push(`休業日 ${closedLeft.length}日を引いちょる`);
-  if (targetDays == null) parts.push('※「今月の目標日数」を入れると必要人数が出る');
-  if (weekdayLeft <= 0 && targetDays != null) parts.push('※平日の残りが0日やけん平日の必要人数は出せん');
+  const wdt = numOrNull('s-weekday');
+  if (wdt != null) {
+    const est = total + weekdayLeft * wdt + weekendLeft * wt;
+    let line = `平日${wdt}人・土日${wt}人なら月末は${est}日`;
+    if (targetDays != null) {
+      const diff = est - targetDays;
+      line += diff === 0 ? '（目標ちょうど）' : diff > 0 ? `（目標より${diff}日多い）` : `（目標まで${-diff}日足りない）`;
+    }
+    parts.push(line);
+  }
+  if (targetDays == null) parts.push('※目標日数を入れると必要人数が出ます');
+  if (weekdayLeft <= 0 && targetDays != null) parts.push('※平日の残りが0日のため、平日の必要人数は出せません');
   document.getElementById('calc-note').textContent = parts.join(' / ');
 }
 

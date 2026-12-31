@@ -55,7 +55,7 @@
   label{display:block; font-size:13px; color:var(--sub); font-weight:500; margin:12px 0 5px}
   label:first-of-type{margin-top:0}
   label .req{color:var(--warn); font-size:11px; margin-left:4px}
-  input[type=text],input[type=number],input[type=date],select,textarea{
+  input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{
     width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:9px;
     background:var(--bg); color:var(--text); font-family:inherit; font-size:15px; outline:none;
   }
@@ -70,6 +70,9 @@
     flex:0 0 36px; height:40px; border:1px solid var(--line); background:var(--bg);
     color:var(--sub); border-radius:9px; font-size:17px; cursor:pointer; font-family:inherit;
   }
+  .inq{border:1px solid var(--line); border-radius:11px; padding:9px; margin-bottom:8px}
+  .rowlist .inq .rowitem:last-child{margin-bottom:0}
+  .inq input[type=date],.inq input[type=time]{-webkit-appearance:none; appearance:none; min-height:42px}
   .addbtn{
     width:100%; padding:9px; border:1px dashed var(--accent2); background:transparent;
     color:var(--accent); border-radius:9px; font-family:inherit; font-size:13px;
@@ -292,6 +295,9 @@
         <input type="number" id="f-inquiry" min="0" inputmode="numeric">
       </div>
     </div>
+    <label>新規の問い合わせ・見学・体験の名前と日時</label>
+    <div class="rowlist" id="inquiry-list"></div>
+    <button class="addbtn" onclick="appendInquiryRow()">＋ 問い合わせ・見学・体験の人を足す</button>
   </div>
 
   <div class="card">
@@ -385,7 +391,7 @@ async function init() {
     document.getElementById(id).addEventListener('input', recalc);
   }
 
-  addName('called'); addName('furikae'); addAbsentRow();
+  addName('called'); addName('furikae'); addAbsentRow(); appendInquiryRow();
   await onDateChange();
 }
 
@@ -481,6 +487,7 @@ function fillForm(r) {
   renderNames('called',  r && Array.isArray(r.shuro_called_names)  ? r.shuro_called_names  : []);
   renderNames('furikae', r && Array.isArray(r.shuro_furikae_names) ? r.shuro_furikae_names : []);
   renderAbsent(r && Array.isArray(r.shuro_absent_details) ? r.shuro_absent_details : []);
+  renderInquiry(r && Array.isArray(r.shuro_inquiry_details) ? r.shuro_inquiry_details : []);
 }
 
 /* ===== 行追加式の名前欄 ===== */
@@ -534,6 +541,34 @@ function getAbsentDetails() {
     const [n, r, a] = [...row.querySelectorAll('input')].map(i => i.value.trim());
     return { name: n, reason: r, action: a };
   }).filter(o => o.name || o.reason || o.action);
+}
+
+/* ===== 新規の問い合わせ・見学・体験（名前・日付・時間） ===== */
+function renderInquiry(arr) {
+  document.getElementById('inquiry-list').innerHTML = '';
+  (arr.length ? arr : [{}]).forEach(appendInquiryRow);
+}
+function appendInquiryRow(v) {
+  const box = document.getElementById('inquiry-list');
+  v = v || {};
+  const div = document.createElement('div');
+  div.className = 'inq';
+  div.innerHTML = `<div class="rowitem"><input type="text" placeholder="名前" value="${esc(v.name || '')}">
+                     <button class="del" title="この人を消す">×</button></div>
+                   <div class="rowhead" style="padding-right:0"><span>日付</span><span>時間</span></div>
+                   <div class="rowitem"><input type="date" aria-label="日付" value="${esc(v.date || '')}">
+                     <input type="time" aria-label="時間" value="${esc(v.time || '')}"></div>`;
+  div.querySelector('.del').onclick = () => {
+    div.remove();
+    if (!box.children.length) appendInquiryRow();
+  };
+  box.appendChild(div);
+}
+function getInquiry() {
+  return [...document.querySelectorAll('#inquiry-list .inq')].map(row => {
+    const [n, d, t] = [...row.querySelectorAll('input')].map(i => i.value.trim());
+    return { date: d, name: n, time: t };
+  }).filter(o => o.name || o.date || o.time);
 }
 
 /* ===== 月ごとの設定を保存 ===== */
@@ -641,6 +676,7 @@ function collect(status) {
     shuro_called_names:   getNames('called'),
     shuro_furikae_names:  getNames('furikae'),
     shuro_absent_details: getAbsentDetails(),
+    shuro_inquiry_details: getInquiry(),
   };
   for (const [col, id] of Object.entries(TEXT_FIELDS)) {
     const v = document.getElementById(id).value.trim();
@@ -822,6 +858,7 @@ function rowHtml(r) {
       ${(r.shuro_called_names || []).length ? `<h4>電話した人</h4><p>${esc((r.shuro_called_names||[]).join('、'))}</p>` : ''}
       ${(r.shuro_furikae_names || []).length ? `<h4>振替が決まった人</h4><p>${esc((r.shuro_furikae_names||[]).join('、'))}</p>` : ''}
       ${abs.length ? `<h4>欠席者ごとの理由と対処</h4><table>${abs.map(x=>`<tr><td>${esc(x.name||'')}</td><td>${esc(x.reason||'')}</td><td>${esc(x.action||'')}</td></tr>`).join('')}</table>` : ''}
+      ${(r.shuro_inquiry_details || []).length ? `<h4>新規の問い合わせ・見学・体験</h4><p>${r.shuro_inquiry_details.map(x => esc([x.name, x.date ? fmtFull(x.date) : '', x.time].filter(Boolean).join('　'))).join('\n')}</p>` : ''}
       ${sec('ふれあい', r.fureai_note)}
       ${sec('トリミング', r.trimming_note)}
       ${sec('ペットホテル', r.pethotel_note)}

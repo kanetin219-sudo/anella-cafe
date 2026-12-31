@@ -6,18 +6,19 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <title>申し送りツール - ANELLA CAFE</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif;
-      background: #FFF8F3;
+      background: #F1F8F8;
       color: #333;
       min-height: 100vh;
       padding-bottom: 40px;
     }
 
     header {
-      background: #5D4037;
+      background: #2F7877;
       color: white;
       padding: 16px 20px;
       text-align: center;
@@ -28,7 +29,7 @@
     header h1 { font-size: 18px; font-weight: 700; }
     header p  { font-size: 12px; opacity: 0.8; margin-top: 2px; }
 
-    .tabs { display: flex; background: #4E342E; }
+    .tabs { display: flex; background: #256261; }
     .tab-btn {
       flex: 1;
       padding: 12px;
@@ -41,7 +42,7 @@
     }
     .tab-btn.active {
       color: white;
-      border-bottom: 3px solid #FF8F00;
+      border-bottom: 3px solid #8A5F47;
     }
 
     .tab-content { display: none; padding: 16px; }
@@ -58,10 +59,10 @@
     .section-title {
       font-size: 13px;
       font-weight: 700;
-      color: #5D4037;
+      color: #2F7877;
       margin-bottom: 12px;
       padding-bottom: 8px;
-      border-bottom: 2px solid #EFEBE9;
+      border-bottom: 2px solid #DCEDED;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -87,16 +88,16 @@
     textarea {
       width: 100%;
       padding: 12px 14px;
-      border: 1.5px solid #E0E0E0;
+      border: 1.5px solid #CFE4E4;
       border-radius: 8px;
       font-size: 15px;
-      background: #FAFAFA;
+      background: #F7FBFB;
       -webkit-appearance: none;
       font-family: inherit;
     }
     input:focus, select:focus, textarea:focus {
       outline: none;
-      border-color: #5D4037;
+      border-color: #2F7877;
       background: white;
     }
     textarea {
@@ -109,7 +110,7 @@
     .submit-btn {
       width: 100%;
       padding: 16px;
-      background: #5D4037;
+      background: #2F7877;
       color: white;
       border: none;
       border-radius: 12px;
@@ -119,8 +120,8 @@
       transition: background 0.2s;
       margin-top: 4px;
     }
-    .submit-btn:active  { background: #4E342E; }
-    .submit-btn:disabled { background: #BCAAA4; cursor: not-allowed; }
+    .submit-btn:active  { background: #256261; }
+    .submit-btn:disabled { background: #94B3B3; cursor: not-allowed; }
 
     /* ---- 一覧タブ ---- */
     .filter-bar {
@@ -136,7 +137,7 @@
     .filter-bar input[type="date"] { flex: 1; padding: 9px 12px; font-size: 14px; }
     .filter-btn {
       padding: 9px 16px;
-      background: #5D4037;
+      background: #2F7877;
       color: white;
       border: none;
       border-radius: 8px;
@@ -155,7 +156,7 @@
       overflow: hidden;
     }
     .card-header {
-      background: #5D4037;
+      background: #2F7877;
       color: white;
       padding: 12px 16px;
       display: flex;
@@ -173,7 +174,7 @@
       border-radius: 12px;
       white-space: nowrap;
     }
-    .card-read-count.all-read { background: #FF8F00; }
+    .card-read-count.all-read { background: #8A5F47; }
 
     .card-body { padding: 16px; display: none; }
     .card-body.open { display: block; }
@@ -183,7 +184,7 @@
     .detail-label {
       font-size: 11px;
       font-weight: 700;
-      color: #BCAAA4;
+      color: #94B3B3;
       margin-bottom: 4px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -193,23 +194,23 @@
       line-height: 1.7;
       color: #333;
       white-space: pre-wrap;
-      background: #FAFAFA;
+      background: #F7FBFB;
       border-radius: 8px;
       padding: 10px 12px;
       border: 1px solid #F0F0F0;
     }
-    .detail-empty { color: #BCAAA4; font-size: 13px; font-style: italic; }
+    .detail-empty { color: #94B3B3; font-size: 13px; font-style: italic; }
 
     /* ---- 既読チェック ---- */
     .read-section {
       margin-top: 14px;
       padding-top: 14px;
-      border-top: 2px solid #EFEBE9;
+      border-top: 2px solid #DCEDED;
     }
     .read-title {
       font-size: 12px;
       font-weight: 700;
-      color: #5D4037;
+      color: #2F7877;
       margin-bottom: 10px;
     }
     .staff-grid {
@@ -219,7 +220,7 @@
     }
     .staff-chip {
       padding: 8px 4px;
-      border: 1.5px solid #E0E0E0;
+      border: 1.5px solid #CFE4E4;
       border-radius: 8px;
       text-align: center;
       font-size: 12px;
@@ -227,7 +228,7 @@
       color: #999;
       cursor: pointer;
       transition: all 0.15s;
-      background: #FAFAFA;
+      background: #F7FBFB;
       -webkit-tap-highlight-color: transparent;
     }
     .staff-chip.read {
@@ -240,11 +241,11 @@
     /* ---- Empty / Loading ---- */
     .empty-msg {
       text-align: center;
-      color: #BCAAA4;
+      color: #94B3B3;
       font-size: 14px;
       padding: 40px 20px;
     }
-    .loading { text-align: center; color: #BCAAA4; font-size: 13px; padding: 24px; }
+    .loading { text-align: center; color: #94B3B3; font-size: 13px; padding: 24px; }
 
     /* ---- Toast ---- */
     .toast {
@@ -269,18 +270,36 @@
     .toast.error   { background: #C62828; }
   
     /* ===== ログイン画面 ===== */
-    #loginScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: #eef2f7; position: fixed; inset: 0; z-index: 9999; }
-    #loginScreen .login-card { background: #fff; border: 1px solid #d8dee6; border-radius: 20px; padding: 40px 36px; width: 100%; max-width: 400px; box-shadow: 0 8px 32px rgba(0,0,0,.12); }
-    #loginScreen .login-logo { font-size: 24px; font-weight: 700; color: #1a5276; text-align: center; margin-bottom: 4px; }
-    #loginScreen .login-sub { font-size: 13px; color: #7a8794; text-align: center; margin-bottom: 28px; }
+    #loginScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: #F1F8F8; position: fixed; inset: 0; z-index: 9999; }
+    #loginScreen .login-card { background: #fff; border: 1px solid #CFE4E4; border-radius: 20px; padding: 40px 36px; width: 100%; max-width: 400px; box-shadow: 0 8px 32px rgba(0,0,0,.12); }
+    #loginScreen .login-logo { font-size: 24px; font-weight: 700; color: #2F7877; text-align: center; margin-bottom: 4px; }
+    #loginScreen .login-sub { font-size: 13px; color: #7C6757; text-align: center; margin-bottom: 28px; }
     #loginScreen .login-field { margin-bottom: 16px; }
-    #loginScreen .login-field label { display: block; font-size: 13px; font-weight: 700; color: #48545f; margin-bottom: 6px; }
-    #loginScreen .login-field input { width: 100%; padding: 13px 14px; background: #f7f9fb; border: 1px solid #d8dee6; border-radius: 10px; font-family: inherit; font-size: 16px; outline: none; }
-    #loginScreen .login-field input:focus { border-color: #1a5276; }
-    #loginScreen .login-btn { width: 100%; padding: 15px; background: #1a5276; color: #fff; border: none; border-radius: 12px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    #loginScreen .login-field label { display: block; font-size: 13px; font-weight: 700; color: #5A3F2F; margin-bottom: 6px; }
+    #loginScreen .login-field input { width: 100%; padding: 13px 14px; background: #F1F8F8; border: 1px solid #CFE4E4; border-radius: 10px; font-family: inherit; font-size: 16px; outline: none; }
+    #loginScreen .login-field input:focus { border-color: #2F7877; }
+    #loginScreen .login-btn { width: 100%; padding: 15px; background: #2F7877; color: #fff; border: none; border-radius: 12px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; }
     #loginScreen .login-btn:disabled { opacity: .5; cursor: not-allowed; }
-    #loginScreen .login-err { color: #c0392b; font-size: 13px; margin-top: 10px; text-align: center; display: none; }
+    #loginScreen .login-err { color: #CF4F38; font-size: 13px; margin-top: 10px; text-align: center; display: none; }
     #loginScreen .login-err.active { display: block; }
+
+/* ===== アネラブルーの見た目（色・書体・わんちゃん。動きには関係しない） ===== */
+@media screen{ body,input,select,textarea,button,h1,h2,h3,h4,label,[class*="logo"],[class*="title"],[class*="heading"],[class*="time"],[class*="display"],[class*="num"],[class*="amount"],.stat-chip span,.brand-sub{font-family:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Noto Sans JP',sans-serif!important} }
+#loginScreen{background:#F1F8F8!important} #loginScreen .login-card{border:2px solid #CAE3E3!important;border-radius:26px}
+
+.login-card{border-radius:26px;border:2px solid #CAE3E3}
+.login-logo::before{content:'';display:block;width:104px;height:104px;margin:0 auto 12px;border-radius:50%;background:#CAE3E3 url(images/anella-dog.png) center/cover}
+.login-logo{color:#5A3F2F!important;font-weight:800}
+.login-btn{border-radius:999px!important}
+
+header{background:#CAE3E3!important;color:#5A3F2F!important;border-bottom:3px solid #5A3F2F}
+header h1{font-weight:800;color:#5A3F2F} header p{opacity:1;color:#5A3F2F}
+header h1::before{content:'';display:inline-block;vertical-align:middle;width:38px;height:38px;margin:-6px 9px -4px 0;border-radius:50%;background:#fff url(images/anella-dog.png) center/cover;border:2px solid #fff}
+
+.tabs{background:#fff!important;border-bottom:1px solid #CFE4E4} .tab-btn{color:#7C6757!important} .tab-btn.active{color:#2F7877!important;border-bottom-color:#2F7877!important;font-weight:700}
+.section{border-radius:18px} .section-title{font-weight:800}
+.login-btn,.submit-btn{background:#BFDEDE!important;color:#5A3F2F!important;box-shadow:inset 0 0 0 2px #5A3F2F!important;border-radius:999px}
+.login-btn:disabled,.submit-btn:disabled{background:#E6EDED!important;color:#7C6757!important;box-shadow:inset 0 0 0 2px #C3D3D3!important}
 </style>
 </head>
 <body>
@@ -377,7 +396,7 @@
   <div class="filter-bar">
     <input type="date" id="filter-date">
     <button class="filter-btn" onclick="loadList()">表示</button>
-    <button class="filter-btn" style="background:#8D6E63;" onclick="clearFilter()">全件</button>
+    <button class="filter-btn" style="background:#8A5F47;" onclick="clearFilter()">全件</button>
   </div>
 
   <div id="list-content">

@@ -7,20 +7,20 @@
 <title>スタッフ配置（閲覧） | ANELLA CAFE</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=DM+Serif+Display&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <style>
 :root {
-  --bg: #EFF6FF;
+  --bg: #F1F8F8;
   --surface: #FFFFFF;
-  --primary: #2563EB;
-  --primary-grad: linear-gradient(135deg, #1D4ED8 0%, #4F46E5 100%);
-  --text: #1E3A5F;
-  --text-mid: #4B6CB7;
-  --text-soft: #94A3B8;
-  --border: #BFDBFE;
-  --shadow: rgba(37,99,235,0.10);
-  --shadow-md: rgba(37,99,235,0.16);
+  --primary: #2F7877;
+  --primary-grad: linear-gradient(135deg, #2F7877 0%, #4E9493 100%);
+  --text: #4A3327;
+  --text-mid: #5A3F2F;
+  --text-soft: #7C6757;
+  --border: #CFE4E4;
+  --shadow: rgba(60,110,112,0.10);
+  --shadow-md: rgba(60,110,112,0.16);
   --a-color: #EC4899; --a-bg: #FDF2F8; --a-border: #FBCFE8;
   --b-color: #059669; --b-bg: #ECFDF5; --b-border: #A7F3D0;
   --c-color: #7C3AED; --c-bg: #F5F3FF; --c-border: #DDD6FE;
@@ -34,7 +34,7 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-seri
   background:var(--primary-grad);color:#fff;
   padding:10px 16px;position:sticky;top:0;z-index:100;
   display:flex;align-items:center;gap:12px;flex-wrap:wrap;
-  box-shadow:0 2px 12px rgba(37,99,235,0.30);
+  box-shadow:0 2px 12px rgba(60,110,112,0.30);
 }
 .brand{display:flex;align-items:center;gap:10px;}
 .brand-logo{font-family:'DM Serif Display',serif;font-size:1.2rem;letter-spacing:.04em;}
@@ -46,7 +46,7 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-seri
 .btn-ghost:hover{background:rgba(255,255,255,.28);}
 .view-toggle{display:flex;background:rgba(255,255,255,.15);border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.2);}
 .view-btn{border:none;background:none;color:rgba(255,255,255,.75);padding:5px 14px;font-size:.78rem;cursor:pointer;font-family:'Noto Sans JP',sans-serif;transition:.15s;display:flex;align-items:center;gap:4px;}
-.view-btn.active{background:#fff;color:#1D4ED8;font-weight:700;}
+.view-btn.active{background:#fff;color:#2F7877;font-weight:700;}
 .realtime-dot{width:8px;height:8px;border-radius:50%;background:#4ADE80;box-shadow:0 0 6px #4ADE80;animation:pulse 2s infinite;flex-shrink:0;}
 @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.5;}}
 
@@ -69,7 +69,7 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-seri
 .col-C .area-col-header{background:linear-gradient(135deg,#7C3AED,#A78BFA);}
 
 /* CARD（閲覧専用） */
-.staff-card{background:#fff;border-radius:16px;margin-bottom:10px;box-shadow:0 2px 8px var(--shadow);border:1px solid #E2E8FF;}
+.staff-card{background:#fff;border-radius:16px;margin-bottom:10px;box-shadow:0 2px 8px var(--shadow);border:1px solid #D8EAEA;}
 .staff-card-header{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;}
 .staff-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;border:2px solid rgba(255,255,255,.8);box-shadow:0 0 0 1px rgba(0,0,0,.08);}
 .staff-name{font-weight:700;font-size:.9rem;flex:1;color:var(--text);}
@@ -80,11 +80,11 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-seri
 .slot-section{padding:5px 10px 8px;}
 .slot-row{display:flex;align-items:center;gap:6px;margin-bottom:4px;}
 .slot-lbl{font-size:.66rem;font-weight:700;padding:2px 8px;border-radius:99px;flex-shrink:0;letter-spacing:.04em;}
-.slot-lbl.am{background:#DBEAFE;color:#1D4ED8;}
-.slot-lbl.pm{background:#EDE9FE;color:#6D28D9;}
+.slot-lbl.am{background:#DCEDED;color:#2F7877;}
+.slot-lbl.pm{background:#F6EEE8;color:#8A5F47;}
 .slot-area-badge{font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:99px;color:#fff;display:inline-block;}
 .slot-area-none{font-size:.7rem;color:var(--text-soft);padding:2px 10px;border:1.5px dashed var(--border);border-radius:99px;display:inline-block;}
-.slot-divider{border:none;border-top:1px dashed #E2E8FF;margin:2px 8px;}
+.slot-divider{border:none;border-top:1px dashed #D8EAEA;margin:2px 8px;}
 
 /* TASKS（閲覧専用・チェック不可） */
 .task-panel{padding:0 2px;}
@@ -100,7 +100,7 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-seri
 .week-card{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 2px 12px var(--shadow);border:1px solid var(--border);}
 .week-card table{width:100%;border-collapse:collapse;}
 .week-card thead th{background:var(--primary-grad);color:#fff;font-size:.75rem;font-weight:700;padding:10px 6px;text-align:center;}
-.week-card tbody td{border-bottom:1px solid #F0F4FF;padding:7px 5px;vertical-align:top;}
+.week-card tbody td{border-bottom:1px solid #E4F0F0;padding:7px 5px;vertical-align:top;}
 .week-card tbody tr:last-child td{border-bottom:none;}
 .week-staff-cell{font-weight:700;font-size:.8rem;display:flex;align-items:center;gap:5px;white-space:nowrap;padding:0 4px;}
 .week-slot-cell{min-height:36px;}
@@ -110,7 +110,7 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-seri
 .wc-C{background:var(--c-color);}
 .wc-off{background:#CBD5E1;}
 .wc-none{background:#EEF2FF;color:#6366F1;font-size:.62rem;}
-.wk-today{background:#EFF6FF;}
+.wk-today{background:#E4F2F2;}
 
 /* MONTH VIEW */
 .month-section{padding:16px;}
@@ -120,11 +120,11 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-seri
 .month-card table{width:100%;border-collapse:collapse;}
 .month-card thead th{background:var(--primary-grad);color:#fff;font-size:.75rem;font-weight:700;padding:10px 4px;text-align:center;}
 .month-card tbody td{border:1px solid #EEF2FF;vertical-align:top;min-height:80px;padding:5px;}
-.month-card tbody td.today-cell{background:#EFF6FF;border:1.5px solid var(--primary);}
-.month-card tbody td.other-month{background:#F8FAFC;}
+.month-card tbody td.today-cell{background:#E4F2F2;border:1.5px solid var(--primary);}
+.month-card tbody td.other-month{background:#F7FBFB;}
 .mo-day-num{font-size:.72rem;font-weight:700;color:var(--text-mid);margin-bottom:3px;}
 .mo-day-num.sun{color:#EF4444;}
-.mo-day-num.sat{color:#2563EB;}
+.mo-day-num.sat{color:#2F7877;}
 .mo-staff-chip{font-size:.63rem;font-weight:600;padding:1px 5px;border-radius:4px;display:flex;align-items:center;gap:2px;margin:1px 0;white-space:nowrap;overflow:hidden;}
 .mo-staff-chip.area-A{background:var(--a-bg);color:var(--a-color);border:1px solid var(--a-border);}
 .mo-staff-chip.area-B{background:var(--b-bg);color:var(--b-color);border:1px solid var(--b-border);}
@@ -135,18 +135,35 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-seri
 @media(max-width:600px){.date-label{min-width:110px;font-size:.82rem;}.top-bar{gap:8px;}}
 
     /* ===== ログイン画面 ===== */
-    #loginScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: #eef2f7; position: fixed; inset: 0; z-index: 9999; }
-    #loginScreen .login-card { background: #fff; border: 1px solid #d8dee6; border-radius: 20px; padding: 40px 36px; width: 100%; max-width: 400px; box-shadow: 0 8px 32px rgba(0,0,0,.12); }
-    #loginScreen .login-logo { font-size: 24px; font-weight: 700; color: #1a5276; text-align: center; margin-bottom: 4px; }
-    #loginScreen .login-sub { font-size: 13px; color: #7a8794; text-align: center; margin-bottom: 28px; }
+    #loginScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: #F1F8F8; position: fixed; inset: 0; z-index: 9999; }
+    #loginScreen .login-card { background: #fff; border: 1px solid #CFE4E4; border-radius: 20px; padding: 40px 36px; width: 100%; max-width: 400px; box-shadow: 0 8px 32px rgba(0,0,0,.12); }
+    #loginScreen .login-logo { font-size: 24px; font-weight: 700; color: #2F7877; text-align: center; margin-bottom: 4px; }
+    #loginScreen .login-sub { font-size: 13px; color: #7C6757; text-align: center; margin-bottom: 28px; }
     #loginScreen .login-field { margin-bottom: 16px; }
-    #loginScreen .login-field label { display: block; font-size: 13px; font-weight: 700; color: #48545f; margin-bottom: 6px; }
-    #loginScreen .login-field input { width: 100%; padding: 13px 14px; background: #f7f9fb; border: 1px solid #d8dee6; border-radius: 10px; font-family: inherit; font-size: 16px; outline: none; }
-    #loginScreen .login-field input:focus { border-color: #1a5276; }
-    #loginScreen .login-btn { width: 100%; padding: 15px; background: #1a5276; color: #fff; border: none; border-radius: 12px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    #loginScreen .login-field label { display: block; font-size: 13px; font-weight: 700; color: #5A3F2F; margin-bottom: 6px; }
+    #loginScreen .login-field input { width: 100%; padding: 13px 14px; background: #F1F8F8; border: 1px solid #CFE4E4; border-radius: 10px; font-family: inherit; font-size: 16px; outline: none; }
+    #loginScreen .login-field input:focus { border-color: #2F7877; }
+    #loginScreen .login-btn { width: 100%; padding: 15px; background: #2F7877; color: #fff; border: none; border-radius: 12px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; }
     #loginScreen .login-btn:disabled { opacity: .5; cursor: not-allowed; }
-    #loginScreen .login-err { color: #c0392b; font-size: 13px; margin-top: 10px; text-align: center; display: none; }
+    #loginScreen .login-err { color: #CF4F38; font-size: 13px; margin-top: 10px; text-align: center; display: none; }
     #loginScreen .login-err.active { display: block; }
+
+/* ===== アネラブルーの見た目（色・書体・わんちゃん。動きには関係しない） ===== */
+@media screen{ body,input,select,textarea,button,h1,h2,h3,h4,label,[class*="logo"],[class*="title"],[class*="heading"],[class*="time"],[class*="display"],[class*="num"],[class*="amount"],.stat-chip span,.brand-sub{font-family:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Noto Sans JP',sans-serif!important} }
+#loginScreen{background:#F1F8F8!important} #loginScreen .login-card{border:2px solid #CAE3E3!important;border-radius:26px}
+
+.login-card{border-radius:26px;border:2px solid #CAE3E3}
+.login-logo::before{content:'';display:block;width:104px;height:104px;margin:0 auto 12px;border-radius:50%;background:#CAE3E3 url(images/anella-dog.png) center/cover}
+.login-logo{color:#5A3F2F!important;font-weight:800}
+.login-btn{border-radius:999px!important}
+
+.top-bar{background:#CAE3E3;color:#5A3F2F;border-bottom:3px solid #5A3F2F} .brand-logo{font-weight:800} .brand-sub{opacity:1}
+.top-bar .btn-ghost,.view-badge{background:#fff;color:#5A3F2F;border:1px solid #5A3F2F} .top-bar .btn-ghost:hover{background:#EDF7F7}
+.view-toggle{background:#fff;border:1px solid #5A3F2F} .view-btn{color:#5A3F2F} .view-btn.active{background:#2F7877;color:#fff}
+.brand::before{content:'';width:38px;height:38px;border-radius:50%;background:#fff url(images/anella-dog.png) center/cover;border:2px solid #fff;flex-shrink:0}
+th.today-col,th[style*="255, 255, 255"]{background:#5A3F2F!important;color:#fff!important} thead th[style*="EF4444"]{color:#FFC9C9!important} thead th[style*="F87171"],thead th[style*="248, 113, 113"]{color:#FFC9C9!important}
+.login-btn{background:#BFDEDE!important;color:#5A3F2F!important;box-shadow:inset 0 0 0 2px #5A3F2F!important;border-radius:999px}
+.login-btn:disabled{background:#E6EDED!important;color:#7C6757!important;box-shadow:inset 0 0 0 2px #C3D3D3!important}
 </style>
 </head>
 <body>

@@ -6,22 +6,22 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <title>🐾 アネラカフェ 議事録</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/docx@8/build/index.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg: #FDF6EE;
-      --surface: #FFFAF4;
-      --primary: #C96A3B;
-      --primary-light: #E8946A;
-      --accent: #4A7C6F;
-      --text: #2C1F14;
-      --text-soft: #A88870;
-      --border: #E8D5C0;
+      --bg: #F1F8F8;
+      --surface: #FFFFFF;
+      --primary: #2F7877;
+      --primary-light: #6DB0B0;
+      --accent: #8A5F47;
+      --text: #4A3327;
+      --text-soft: #7C6757;
+      --border: #CFE4E4;
       --radius: 12px;
-      --shadow: 0 2px 12px rgba(44,31,20,0.08);
+      --shadow: 0 2px 12px rgba(74,51,39,0.08);
     }
     body { font-family: 'Noto Sans JP', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
 
@@ -46,7 +46,7 @@
     }
     .btn-header:hover { background: rgba(255,255,255,0.35); }
     .btn-header.add { background: var(--accent); border-color: var(--accent); }
-    .btn-header.add:hover { background: #3d6b5f; }
+    .btn-header.add:hover { background: #734D38; }
 
     /* タブ */
     .tabs { display: flex; gap: 2px; }
@@ -89,15 +89,15 @@
       border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px;
       box-shadow: var(--shadow); transition: transform 0.15s, box-shadow 0.15s;
     }
-    .minutes-card:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(44,31,20,0.12); }
+    .minutes-card:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(74,51,39,0.12); }
     .card-top { display: flex; align-items: flex-start; gap: 10px; }
     .badge {
       display: inline-flex; align-items: center; justify-content: center;
       padding: 3px 9px; border-radius: 20px; font-size: 0.7rem; font-weight: 700;
       white-space: nowrap; flex-shrink: 0;
     }
-    .badge.委員会 { background: #FFF0E6; color: var(--primary); border: 1px solid var(--primary-light); }
-    .badge.訓練 { background: #E8F5F2; color: var(--accent); border: 1px solid #7BBCB1; }
+    .badge.委員会 { background: #E4F2F2; color: var(--primary); border: 1px solid var(--primary-light); }
+    .badge.訓練 { background: #F6EEE8; color: var(--accent); border: 1px solid #D9BFAE; }
     .badge.その他 { background: #F0F0F0; color: #666; border: 1px solid #CCC; }
     .card-info { flex: 1; min-width: 0; }
     .card-date { font-size: 0.73rem; color: var(--text-soft); margin-bottom: 2px; }
@@ -118,18 +118,18 @@
     .btn-drive.disabled { background: #CCC; cursor: default; pointer-events: none; }
     .btn-edit {
       display: inline-flex; align-items: center; gap: 4px;
-      background: white; color: var(--accent); border: 1.5px solid #7BBCB1;
+      background: white; color: var(--accent); border: 1.5px solid #D9BFAE;
       padding: 6px 12px; border-radius: 6px; font-size: 0.77rem; font-weight: 600;
       cursor: pointer; font-family: 'Noto Sans JP', sans-serif; transition: background 0.2s;
     }
-    .btn-edit:hover { background: #E8F5F2; }
+    .btn-edit:hover { background: #F6EEE8; }
     .btn-print-card {
       display: inline-flex; align-items: center; gap: 4px;
       background: white; color: var(--text); border: 1.5px solid var(--border);
       padding: 6px 12px; border-radius: 6px; font-size: 0.77rem; font-weight: 600;
       cursor: pointer; font-family: 'Noto Sans JP', sans-serif; transition: all 0.2s;
     }
-    .btn-print-card:hover { border-color: var(--primary); background: #FFF5EE; }
+    .btn-print-card:hover { border-color: var(--primary); background: #EDF7F7; }
     .btn-delete {
       margin-left: auto; background: none; border: none; color: #CC4444;
       font-size: 0.75rem; cursor: pointer; font-family: 'Noto Sans JP', sans-serif;
@@ -161,7 +161,7 @@
 
     .btn-ai-generate {
       width: 100%; margin-top: 16px; padding: 14px;
-      background: linear-gradient(135deg, var(--primary), #E8946A);
+      background: linear-gradient(135deg, var(--primary), #6DB0B0);
       color: white; border: none; border-radius: 10px;
       font-size: 1rem; font-weight: 700; cursor: pointer;
       font-family: 'Noto Sans JP', sans-serif; transition: opacity 0.2s;
@@ -198,7 +198,7 @@
       font-size: 0.88rem; font-weight: 600;
       cursor: pointer; font-family: 'Noto Sans JP', sans-serif; transition: all 0.2s;
     }
-    .btn-copy-text:hover { border-color: var(--accent); background: #E8F5F2; }
+    .btn-copy-text:hover { border-color: var(--accent); background: #F6EEE8; }
 
     /* APIキー設定 */
     .api-key-notice {
@@ -301,18 +301,38 @@
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   
     /* ===== ログイン画面 ===== */
-    #loginScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: #eef2f7; position: fixed; inset: 0; z-index: 9999; }
-    #loginScreen .login-card { background: #fff; border: 1px solid #d8dee6; border-radius: 20px; padding: 40px 36px; width: 100%; max-width: 400px; box-shadow: 0 8px 32px rgba(0,0,0,.12); }
-    #loginScreen .login-logo { font-size: 24px; font-weight: 700; color: #1a5276; text-align: center; margin-bottom: 4px; }
-    #loginScreen .login-sub { font-size: 13px; color: #7a8794; text-align: center; margin-bottom: 28px; }
+    #loginScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: #F1F8F8; position: fixed; inset: 0; z-index: 9999; }
+    #loginScreen .login-card { background: #fff; border: 1px solid #CFE4E4; border-radius: 20px; padding: 40px 36px; width: 100%; max-width: 400px; box-shadow: 0 8px 32px rgba(0,0,0,.12); }
+    #loginScreen .login-logo { font-size: 24px; font-weight: 700; color: #2F7877; text-align: center; margin-bottom: 4px; }
+    #loginScreen .login-sub { font-size: 13px; color: #7C6757; text-align: center; margin-bottom: 28px; }
     #loginScreen .login-field { margin-bottom: 16px; }
-    #loginScreen .login-field label { display: block; font-size: 13px; font-weight: 700; color: #48545f; margin-bottom: 6px; }
-    #loginScreen .login-field input { width: 100%; padding: 13px 14px; background: #f7f9fb; border: 1px solid #d8dee6; border-radius: 10px; font-family: inherit; font-size: 16px; outline: none; }
-    #loginScreen .login-field input:focus { border-color: #1a5276; }
-    #loginScreen .login-btn { width: 100%; padding: 15px; background: #1a5276; color: #fff; border: none; border-radius: 12px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    #loginScreen .login-field label { display: block; font-size: 13px; font-weight: 700; color: #5A3F2F; margin-bottom: 6px; }
+    #loginScreen .login-field input { width: 100%; padding: 13px 14px; background: #F1F8F8; border: 1px solid #CFE4E4; border-radius: 10px; font-family: inherit; font-size: 16px; outline: none; }
+    #loginScreen .login-field input:focus { border-color: #2F7877; }
+    #loginScreen .login-btn { width: 100%; padding: 15px; background: #2F7877; color: #fff; border: none; border-radius: 12px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; }
     #loginScreen .login-btn:disabled { opacity: .5; cursor: not-allowed; }
-    #loginScreen .login-err { color: #c0392b; font-size: 13px; margin-top: 10px; text-align: center; display: none; }
+    #loginScreen .login-err { color: #CF4F38; font-size: 13px; margin-top: 10px; text-align: center; display: none; }
     #loginScreen .login-err.active { display: block; }
+
+/* ===== アネラブルーの見た目（色・書体・わんちゃん。動きには関係しない） ===== */
+@media screen{ body,input,select,textarea,button,h1,h2,h3,h4,label,[class*="logo"],[class*="title"],[class*="heading"],[class*="time"],[class*="display"],[class*="num"],[class*="amount"],.stat-chip span,.brand-sub{font-family:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Noto Sans JP',sans-serif!important} }
+#loginScreen{background:#F1F8F8!important} #loginScreen .login-card{border:2px solid #CAE3E3!important;border-radius:26px}
+
+.login-card{border-radius:26px;border:2px solid #CAE3E3}
+.login-logo::before{content:'';display:block;width:104px;height:104px;margin:0 auto 12px;border-radius:50%;background:#CAE3E3 url(images/anella-dog.png) center/cover}
+.login-logo{color:#5A3F2F!important;font-weight:800}
+.login-btn{border-radius:999px!important}
+
+.header{background:#CAE3E3!important;color:#5A3F2F!important;border-bottom:3px solid #5A3F2F}
+.header h1{font-weight:800;color:#5A3F2F} .header p{opacity:1;color:#5A3F2F}
+.header h1::before{content:'';display:inline-block;vertical-align:middle;width:38px;height:38px;margin:-6px 9px -4px 0;border-radius:50%;background:#fff url(images/anella-dog.png) center/cover;border:2px solid #fff}
+
+.header{border-bottom:3px solid #5A3F2F;box-shadow:none}
+.btn-header{background:#fff!important;color:#5A3F2F!important;border:1px solid #5A3F2F!important;border-radius:999px} .btn-header.add{background:#5A3F2F!important;color:#fff!important}
+.tab-btn{background:rgba(255,255,255,.55);color:#5A3F2F} .tab-btn.active{color:#2F7877;font-weight:700}
+.minutes-card{border-radius:18px}
+.login-btn,.btn-submit,.btn-ai-generate{background:#BFDEDE!important;color:#5A3F2F!important;box-shadow:inset 0 0 0 2px #5A3F2F!important;border-radius:999px}
+.login-btn:disabled,.btn-submit:disabled,.btn-ai-generate:disabled{background:#E6EDED!important;color:#7C6757!important;box-shadow:inset 0 0 0 2px #C3D3D3!important}
 </style>
 </head>
 <body>
@@ -687,7 +707,7 @@
     if (!rec) return;
     const win = window.open('', '_blank');
     win.document.write(`<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>${rec.title}</title>
-    <style>body{font-family:sans-serif;padding:32px;color:#2C1F14}h1{font-size:1.2rem;border-bottom:2px solid #C96A3B;padding-bottom:8px;margin-bottom:14px}table{border-collapse:collapse;width:100%}td{padding:8px 10px;border:1px solid #CCC;vertical-align:top;font-size:0.88rem}td:first-child{background:#FDF6EE;font-weight:bold;width:110px}.url{word-break:break-all}@media print{@page{margin:20mm}}</style>
+    <style>body{font-family:sans-serif;padding:32px;color:#4A3327}h1{font-size:1.2rem;border-bottom:2px solid #2F7877;padding-bottom:8px;margin-bottom:14px}table{border-collapse:collapse;width:100%}td{padding:8px 10px;border:1px solid #CCC;vertical-align:top;font-size:0.88rem}td:first-child{background:#F1F8F8;font-weight:bold;width:110px}.url{word-break:break-all}@media print{@page{margin:20mm}}</style>
     </head><body><h1>📋 議事録</h1><table>
     <tr><td>種別</td><td>${rec.meeting_type}</td></tr>
     <tr><td>開催日</td><td>${formatDate(rec.meeting_date)}</td></tr>

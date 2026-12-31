@@ -7,24 +7,24 @@
   <title>収支管理 | ANELLA CAFE 大分店</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=DM+Serif+Display&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <style>
     :root {
-      --bg: #FDF6EE;
-      --surface: #FFFAF4;
-      --primary: #C96A3B;
-      --primary-light: #E8946A;
-      --accent: #4A7C6F;
-      --text: #2C1F14;
-      --text-mid: #6B4F3A;
-      --text-soft: #A88870;
-      --border: #E8D5C0;
-      --shadow: rgba(150,80,30,0.12);
-      --warn: #D4502A;
-      --income-bg: #EFF8F5;
-      --expense-bg: #FFF8F3;
+      --bg: #F1F8F8;
+      --surface: #FFFFFF;
+      --primary: #8A5F47;
+      --primary-light: #A97E66;
+      --accent: #2F7877;
+      --text: #4A3327;
+      --text-mid: #5A3F2F;
+      --text-soft: #7C6757;
+      --border: #CFE4E4;
+      --shadow: rgba(60,110,112,0.12);
+      --warn: #CF4F38;
+      --income-bg: #E4F2F2;
+      --expense-bg: #F6EEE8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg); color: var(--text); font-family: 'Noto Sans JP', sans-serif; font-size: 15px; line-height: 1.6; min-height: 100vh; }
@@ -81,8 +81,8 @@
     /* ── 入力セクション ── */
     .input-section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 12px; overflow: hidden; box-shadow: 0 2px 8px var(--shadow); }
     .sec-header { padding: 11px 16px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; cursor: pointer; user-select: none; }
-    .sec-header.inc { background: var(--income-bg); color: var(--accent); border-bottom: 1px solid #C8E0DB; }
-    .sec-header.exp { background: var(--expense-bg); color: var(--primary); border-bottom: 1px solid #F0C4B0; }
+    .sec-header.inc { background: var(--income-bg); color: var(--accent); border-bottom: 1px solid #CAE3E3; }
+    .sec-header.exp { background: var(--expense-bg); color: var(--primary); border-bottom: 1px solid #F1C9BE; }
     .sec-header.calc { background: #F0F4FF; color: #4A55A2; border-bottom: 1px solid #C5CAE9; }
     .sec-toggle { margin-left: auto; font-size: 11px; color: var(--text-soft); }
     .sec-body { padding: 14px 16px; }
@@ -156,16 +156,16 @@
     .year-table th:first-child { text-align: center; position: sticky; left: 0; z-index: 5; }
     .year-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: right; }
     .year-table td:first-child { font-weight: 700; color: var(--text-mid); text-align: center; background: var(--bg); position: sticky; left: 0; z-index: 3; border-right: 1px solid var(--border); }
-    .year-table tr:hover td { background: #FFF5EE; }
-    .year-table tr:hover td:first-child { background: #FFEEDD; cursor: pointer; }
+    .year-table tr:hover td { background: #EDF7F7; }
+    .year-table tr:hover td:first-child { background: #E4F2F2; cursor: pointer; }
     .year-table .plus { color: var(--accent); font-weight: 700; }
     .year-table .minus { color: var(--warn); font-weight: 700; }
     .year-table .total-row td { background: var(--bg); font-weight: 700; border-top: 2px solid var(--border); }
-    .year-table .total-row td:first-child { background: #F5E8D8; }
+    .year-table .total-row td:first-child { background: #DCEDED; }
     .year-table .no-data { color: var(--text-soft); }
 
     /* ── Amazonモーダル ── */
-    .amz-overlay { display: none; position: fixed; inset: 0; background: rgba(44,31,20,0.55); z-index: 300; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 20px 16px 40px; }
+    .amz-overlay { display: none; position: fixed; inset: 0; background: rgba(74,51,39,0.55); z-index: 300; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 20px 16px 40px; }
     .amz-overlay.active { display: flex; }
     .amz-modal { background: var(--surface); border-radius: 18px; width: 100%; max-width: 720px; box-shadow: 0 16px 48px rgba(0,0,0,0.25); margin: auto; }
     .amz-header { padding: 18px 22px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
@@ -178,7 +178,7 @@
       text-align: center; cursor: pointer; transition: border-color 0.2s, background 0.2s;
       background: var(--bg);
     }
-    .drop-zone:hover, .drop-zone.dragover { border-color: var(--primary-light); background: #FFF5EE; }
+    .drop-zone:hover, .drop-zone.dragover { border-color: var(--primary-light); background: #EDF7F7; }
     .drop-zone-icon { font-size: 36px; margin-bottom: 8px; }
     .drop-zone-label { font-size: 14px; color: var(--text-mid); font-weight: 700; margin-bottom: 4px; }
     .drop-zone-sub { font-size: 12px; color: var(--text-soft); }
@@ -209,7 +209,7 @@
     .amz-no-data { text-align: center; padding: 24px; color: var(--text-soft); font-size: 13px; }
 
     /* ── ローディング ── */
-    .loading-overlay { display: none; position: fixed; inset: 0; background: rgba(253,246,238,0.85); z-index: 200; align-items: center; justify-content: center; }
+    .loading-overlay { display: none; position: fixed; inset: 0; background: rgba(241,248,248,0.85); z-index: 200; align-items: center; justify-content: center; }
     .loading-overlay.active { display: flex; }
     .spinner { width: 40px; height: 40px; border: 4px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -225,7 +225,26 @@
     @media (max-width: 480px) {
       .result-card-value { font-size: 15px; }
     }
-  </style>
+
+/* ===== アネラブルーの見た目（色・書体・わんちゃん。動きには関係しない） ===== */
+@media screen{ body,input,select,textarea,button,h1,h2,h3,h4,label,[class*="logo"],[class*="title"],[class*="heading"],[class*="time"],[class*="display"],[class*="num"],[class*="amount"],.stat-chip span,.brand-sub{font-family:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Noto Sans JP',sans-serif!important} }
+.login-card{border-radius:26px;border:2px solid #CAE3E3}
+.login-logo::before{content:'';display:block;width:104px;height:104px;margin:0 auto 12px;border-radius:50%;background:#CAE3E3 url(images/anella-dog.png) center/cover}
+.login-logo{color:#5A3F2F!important;font-weight:800}
+.login-btn{border-radius:999px!important}
+
+.admin-header{background:#CAE3E3!important;color:#5A3F2F!important;border-bottom:3px solid #5A3F2F;box-shadow:none!important}
+.admin-header-logo{color:#5A3F2F!important;font-weight:800}
+.admin-header-logo::before{content:'';width:36px;height:36px;border-radius:50%;background:#fff url(images/anella-dog.png) center/cover;border:2px solid #fff;flex-shrink:0}
+
+.admin-header{padding-top:8px;padding-bottom:8px} .admin-header-logo{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.month-picker{background:#fff;border-color:#5A3F2F;color:#4A3327} .btn-this-month,.logout-btn{border-color:#5A3F2F!important;color:#5A3F2F!important;background:#fff!important} .btn-this-month{border:1px solid #5A3F2F} .logout-btn{white-space:nowrap} .admin-user{color:#5A3F2F}
+.year-table th{background:#5A3F2F}
+.result-card,.input-section{border-radius:18px}
+.month-picker{color-scheme:light} .month-picker::-webkit-calendar-picker-indicator{filter:none}
+.login-btn,.save-btn{background:#BFDEDE!important;color:#5A3F2F!important;box-shadow:inset 0 0 0 2px #5A3F2F!important;border-radius:999px}
+.login-btn:disabled,.save-btn:disabled{background:#E6EDED!important;color:#7C6757!important;box-shadow:inset 0 0 0 2px #C3D3D3!important}
+</style>
 </head>
 <body>
 

@@ -5,17 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <title>アネラカフェ 週報画像生成</title>
-  <style>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: linear-gradient(135deg, #FDF6EE, #F5EDE2);
+      background: linear-gradient(135deg, #F1F8F8, #E1F0F0);
       min-height: 100vh;
       padding: 20px;
     }
     .container { max-width: 800px; margin: 0 auto; }
     .card { background: white; border-radius: 16px; padding: 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 20px; }
-    h1 { color: #C96A3B; text-align: center; margin-bottom: 30px; font-size: 28px; }
+    h1 { color: #2F7877; text-align: center; margin-bottom: 30px; font-size: 28px; }
     .form-group { margin-bottom: 16px; }
     label { display: block; font-size: 13px; color: #666; font-weight: 600; margin-bottom: 6px; }
     input, textarea {
@@ -24,17 +25,17 @@
     }
     textarea { min-height: 80px; }
     button {
-      width: 100%; padding: 13px; background: #C96A3B; color: white; border: none;
+      width: 100%; padding: 13px; background: #2F7877; color: white; border: none;
       border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer;
     }
-    button:hover { background: #B85A2D; }
+    button:hover { background: #256261; }
     button:disabled { background: #ccc; cursor: not-allowed; }
     #preview { display: none; margin-top: 30px; text-align: center; }
     #reportCanvas { border: 1px solid #ddd; border-radius: 8px; max-width: 100%; }
     .loading { text-align: center; margin: 20px 0; }
     .spinner {
-      border: 4px solid #f3f3f3;
-      border-top: 4px solid #C96A3B;
+      border: 4px solid #E1F0F0;
+      border-top: 4px solid #2F7877;
       border-radius: 50%;
       width: 40px;
       height: 40px;
@@ -42,7 +43,11 @@
       margin: 0 auto;
     }
     @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-  </style>
+
+/* ===== アネラブルーの見た目（色・書体・わんちゃん。動きには関係しない） ===== */
+@media screen{ body,input,select,textarea,button,h1,h2,h3,h4,label,[class*="logo"],[class*="title"],[class*="heading"],[class*="time"],[class*="display"],[class*="num"],[class*="amount"],.stat-chip span,.brand-sub{font-family:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Noto Sans JP',sans-serif!important} }
+.card{border-radius:22px;border:2px solid #CAE3E3}
+</style>
 </head>
 <body>
   <div class="container">
@@ -79,7 +84,7 @@
 
     <div id="preview" class="card">
       <canvas id="reportCanvas"></canvas>
-      <button onclick="downloadImage()" style="margin-top: 20px; background: #4A7C6F;">📥 画像をダウンロード</button>
+      <button onclick="downloadImage()" style="margin-top: 20px; background: #8A5F47;">📥 画像をダウンロード</button>
     </div>
   </div>
 
@@ -133,11 +138,11 @@
       canvas.height = 900;
 
       // 背景
-      ctx.fillStyle = '#FDF6EE';
+      ctx.fillStyle = '#F1F8F8';
       ctx.fillRect(0, 0, 600, 900);
 
       // タイトル
-      ctx.fillStyle = '#C96A3B';
+      ctx.fillStyle = '#2F7877';
       ctx.font = 'bold 32px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('🐾 ' + report.title, 300, 80);
@@ -156,7 +161,7 @@
 
       sections.forEach(section => {
         // セクションタイトル
-        ctx.fillStyle = '#C96A3B';
+        ctx.fillStyle = '#2F7877';
         ctx.font = 'bold 18px sans-serif';
         ctx.textAlign = 'left';
         ctx.fillText(section.title, 50, section.y);

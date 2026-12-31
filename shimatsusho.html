@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <title>始末書 | アネラカフェ</title>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <style>
@@ -17,7 +17,7 @@
 
     body {
       font-family: "Noto Sans JP", sans-serif;
-      background: #F7F5F2;
+      background: #F1F8F8;
       padding: 20px;
       line-height: 1.6;
     }
@@ -44,12 +44,12 @@
     }
 
     .tab-button.active {
-      color: #1A3A5C;
-      border-bottom-color: #1A3A5C;
+      color: #2F7877;
+      border-bottom-color: #2F7877;
     }
 
     .tab-button:hover {
-      color: #1A3A5C;
+      color: #2F7877;
     }
 
     .tab-content {
@@ -65,7 +65,7 @@
       margin: 0 auto;
       background: white;
       padding: 30px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 2px 8px rgba(0,0,0, 0.1);
     }
 
     /* 印刷タイトル（印刷時のみ表示） */
@@ -109,7 +109,7 @@
     }
 
     .section-header.part-a {
-      background: #1A3A5C;
+      background: #2F7877;
     }
 
     .section-header.part-b {
@@ -147,8 +147,8 @@
     }
 
     .radio-chip:hover {
-      border-color: #1A3A5C;
-      background: #f0f5f9;
+      border-color: #2F7877;
+      background: #EDF7F7;
     }
 
     .radio-chip input {
@@ -195,7 +195,7 @@
       width: 22px;
       height: 22px;
       border-radius: 50%;
-      background: rgba(211, 47, 47, 0.9);
+      background: rgba(211,47,47, 0.9);
       color: white;
       border: none;
       cursor: pointer;
@@ -213,7 +213,7 @@
 
     /* 編集モードバナー */
     .edit-mode-banner {
-      background: #fff8e1;
+      background: #FBF5F0;
       border: 1px solid #ffca28;
       border-radius: 6px;
       padding: 12px 15px;
@@ -238,7 +238,7 @@
     }
 
     .btn-cancel-edit:hover {
-      background: #e0e0e0;
+      background: #CFE4E4;
     }
 
     /* 印刷用：選択された対応の表示 */
@@ -289,7 +289,7 @@
       border: 1px solid #ddd;
       border-radius: 4px;
       width: 100%;
-      background: #fafafa;
+      background: #F7FBFB;
     }
 
     textarea {
@@ -303,8 +303,8 @@
     textarea:focus {
       outline: none;
       background: #fff;
-      border-color: #1A3A5C;
-      box-shadow: 0 0 3px rgba(26, 58, 92, 0.2);
+      border-color: #2F7877;
+      box-shadow: 0 0 3px rgba(26,58,92, 0.2);
     }
 
     /* チップ（複数選択） */
@@ -328,14 +328,14 @@
     }
 
     .chip:hover {
-      border-color: #1A3A5C;
-      background: #f0f5f9;
+      border-color: #2F7877;
+      background: #EDF7F7;
     }
 
     .chip.selected {
-      background: #1A3A5C;
+      background: #2F7877;
       color: white;
-      border-color: #1A3A5C;
+      border-color: #2F7877;
     }
 
     /* 選択済み種別の表示（印刷時のみ） */
@@ -371,12 +371,12 @@
     }
 
     .btn-print {
-      background: #1A3A5C;
+      background: #2F7877;
       color: white;
     }
 
     .btn-print:hover {
-      background: #0f2340;
+      background: #256261;
     }
 
     .btn-reset {
@@ -386,7 +386,7 @@
     }
 
     .btn-reset:hover {
-      background: #e0e0e0;
+      background: #CFE4E4;
     }
 
     .btn-save {
@@ -431,15 +431,15 @@
       border: 1px solid #ddd;
       border-radius: 8px;
       padding: 15px;
-      background: #fafafa;
+      background: #F7FBFB;
       cursor: pointer;
       transition: all 0.2s;
     }
 
     .history-item:hover {
       background: #f0f0f0;
-      border-color: #1A3A5C;
-      box-shadow: 0 2px 8px rgba(26, 58, 92, 0.1);
+      border-color: #2F7877;
+      box-shadow: 0 2px 8px rgba(26,58,92, 0.1);
     }
 
     .history-item-header {
@@ -615,7 +615,7 @@
     }
 
     .btn-cancel-reject:hover {
-      background: #e0e0e0;
+      background: #CFE4E4;
     }
 
     .btn-toggle-returned {
@@ -913,18 +913,31 @@
     }
   
     /* ===== ログイン画面 ===== */
-    #loginScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: #eef2f7; position: fixed; inset: 0; z-index: 9999; }
-    #loginScreen .login-card { background: #fff; border: 1px solid #d8dee6; border-radius: 20px; padding: 40px 36px; width: 100%; max-width: 400px; box-shadow: 0 8px 32px rgba(0,0,0,.12); }
-    #loginScreen .login-logo { font-size: 24px; font-weight: 700; color: #1a5276; text-align: center; margin-bottom: 4px; }
-    #loginScreen .login-sub { font-size: 13px; color: #7a8794; text-align: center; margin-bottom: 28px; }
+    #loginScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: #F1F8F8; position: fixed; inset: 0; z-index: 9999; }
+    #loginScreen .login-card { background: #fff; border: 1px solid #CFE4E4; border-radius: 20px; padding: 40px 36px; width: 100%; max-width: 400px; box-shadow: 0 8px 32px rgba(0,0,0,.12); }
+    #loginScreen .login-logo { font-size: 24px; font-weight: 700; color: #2F7877; text-align: center; margin-bottom: 4px; }
+    #loginScreen .login-sub { font-size: 13px; color: #7C6757; text-align: center; margin-bottom: 28px; }
     #loginScreen .login-field { margin-bottom: 16px; }
-    #loginScreen .login-field label { display: block; font-size: 13px; font-weight: 700; color: #48545f; margin-bottom: 6px; }
-    #loginScreen .login-field input { width: 100%; padding: 13px 14px; background: #f7f9fb; border: 1px solid #d8dee6; border-radius: 10px; font-family: inherit; font-size: 16px; outline: none; }
-    #loginScreen .login-field input:focus { border-color: #1a5276; }
-    #loginScreen .login-btn { width: 100%; padding: 15px; background: #1a5276; color: #fff; border: none; border-radius: 12px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    #loginScreen .login-field label { display: block; font-size: 13px; font-weight: 700; color: #5A3F2F; margin-bottom: 6px; }
+    #loginScreen .login-field input { width: 100%; padding: 13px 14px; background: #F1F8F8; border: 1px solid #CFE4E4; border-radius: 10px; font-family: inherit; font-size: 16px; outline: none; }
+    #loginScreen .login-field input:focus { border-color: #2F7877; }
+    #loginScreen .login-btn { width: 100%; padding: 15px; background: #2F7877; color: #fff; border: none; border-radius: 12px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; }
     #loginScreen .login-btn:disabled { opacity: .5; cursor: not-allowed; }
-    #loginScreen .login-err { color: #c0392b; font-size: 13px; margin-top: 10px; text-align: center; display: none; }
+    #loginScreen .login-err { color: #CF4F38; font-size: 13px; margin-top: 10px; text-align: center; display: none; }
     #loginScreen .login-err.active { display: block; }
+
+/* ===== アネラブルーの見た目（色・書体・わんちゃん。動きには関係しない） ===== */
+@media screen{ body,input,select,textarea,button,h1,h2,h3,h4,label,[class*="logo"],[class*="title"],[class*="heading"],[class*="time"],[class*="display"],[class*="num"],[class*="amount"],.stat-chip span,.brand-sub{font-family:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Noto Sans JP',sans-serif!important} }
+#loginScreen{background:#F1F8F8!important} #loginScreen .login-card{border:2px solid #CAE3E3!important;border-radius:26px}
+
+.login-card{border-radius:26px;border:2px solid #CAE3E3}
+.login-logo::before{content:'';display:block;width:104px;height:104px;margin:0 auto 12px;border-radius:50%;background:#CAE3E3 url(images/anella-dog.png) center/cover}
+.login-logo{color:#5A3F2F!important;font-weight:800}
+.login-btn{border-radius:999px!important}
+
+@media screen{.container{border-radius:20px} .tab-button{font-weight:700} .btn-print,.btn-reset,.btn-save{border-radius:999px}}
+.login-btn{background:#BFDEDE!important;color:#5A3F2F!important;box-shadow:inset 0 0 0 2px #5A3F2F!important;border-radius:999px}
+.login-btn:disabled{background:#E6EDED!important;color:#7C6757!important;box-shadow:inset 0 0 0 2px #C3D3D3!important}
 </style>
 </head>
 <body>
@@ -1123,7 +1136,7 @@
         <input type="text" id="searchStaffName" placeholder="スタッフ名で検索...">
         <input type="date" id="searchFromDate" placeholder="開始日">
         <input type="date" id="searchToDate" placeholder="終了日">
-        <button onclick="loadHistory()" style="background: #1A3A5C; color: white;">検索</button>
+        <button onclick="loadHistory()" style="background: #2F7877; color: white;">検索</button>
       </div>
 
       <div id="messageContainer"></div>

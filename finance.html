@@ -208,6 +208,13 @@
     .amz-import-btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .amz-no-data { text-align: center; padding: 24px; color: var(--text-soft); font-size: 13px; }
 
+    /* ── 変動費の推移（月次入力の中） ── */
+    .hendo-note { font-size: 12px; color: var(--text-soft); margin-bottom: 10px; }
+    .hendo-table td:first-child, .hendo-table th:first-child { text-align: left; }
+    .hendo-table tr:hover td:first-child { cursor: default; }
+    .hendo-table .cur { background: var(--expense-bg); font-weight: 700; }
+    .hendo-table .same { color: var(--text-soft); }
+
     /* ── ローディング ── */
     .loading-overlay { display: none; position: fixed; inset: 0; background: rgba(241,248,248,0.85); z-index: 200; align-items: center; justify-content: center; }
     .loading-overlay.active { display: flex; }
@@ -310,6 +317,23 @@
         <div class="result-card">
           <div class="result-card-label">最終利益</div>
           <div class="result-card-value rv-plus" id="rc_final">¥0</div>
+        </div>
+      </div>
+
+      <!-- 変動費の推移 -->
+      <div class="input-section">
+        <div class="sec-header exp" onclick="toggleSec('s_hendo')">
+          <span>📈 変動費の推移（6か月）</span>
+          <span class="sec-toggle" id="tog_s_hendo">▼</span>
+        </div>
+        <div class="sec-body" id="s_hendo">
+          <div class="hendo-note">毎月変わる支出だけを並べています。前月より増えた分は赤、減った分は緑です。</div>
+          <div class="table-scroll">
+            <table class="year-table hendo-table">
+              <thead><tr id="hendoHead"></tr></thead>
+              <tbody id="hendoBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -887,6 +911,16 @@ const EXPENSE_GROUPS = {
   kotei:    ['kokoku_hi', 'royalty', 'jiraiino', 'chiiki_koken', 'zappi', 'riyosha_shokuhi'],
 };
 
+// 変動費（毎月金額が変わる支出）。推移の表に出す順番
+const HENDO_FIELDS = [
+  ['jinken_hi', '人件費'], ['roshu_kocho', '就労工賃'], ['sosokin_driver_kyuyo', '送迎ドライバー給与'],
+  ['denki', '電気'], ['gas_hi', 'ガス'],
+  ['butsuhan_shiire', '物販仕入れ'], ['pet_goods', 'ペット用品'], ['camera', 'カメラ'],
+  ['riyosha_shokuhi', '利用者食費'], ['zappi', '雑費'],
+  ['riyosha_hoken', '利用者保険'], ['kokoku_hi', '広告費'], ['royalty', 'ロイヤリティ'],
+];
+let hendoPast = {};   // 選んだ月より前の5か月分 { '2026-11': {...} }
+
 const ALL_EXPENSE_FIELDS = Object.values(EXPENSE_GROUPS).flat();
 const ALL_NUM_FIELDS = [...INCOME_FIELDS, ...ALL_EXPENSE_FIELDS, ...COUNT_FIELDS, 'hensei'];
 
@@ -1006,11 +1040,71 @@ function recalc() {
   const rcFinal = document.getElementById('rc_final');
   rcFinal.textContent = fmt(finalProfit);
   rcFinal.className = 'result-card-value ' + (finalProfit >= 0 ? 'rv-plus' : 'rv-minus');
+
+  renderHendo();
+}
+
+// ── 変動費の推移 ──────────────────────────────────
+function monthsBack(ym, n) {
+  const [y, m] = ym.split('-').map(Number);
+  const d = new Date(y, m - 1 - n, 1);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+
+async function loadHendo() {
+  const ym = currentMonth;
+  hendoPast = {};
+  const { data, error } = await supabase
+    .from('anella_monthly_finance')
+    .select('year_month,' + HENDO_FIELDS.map(f => f[0]).join(','))
+    .gte('year_month', monthsBack(ym, 5))
+    .lt('year_month', ym)
+    .order('year_month');
+  if (ym !== currentMonth) return;   // 読み込み中に月が替わったら捨てる
+  if (error) {
+    document.getElementById('hendoHead').innerHTML = '';
+    document.getElementById('hendoBody').innerHTML = '<tr><td>変動費を読み込めませんでした</td></tr>';
+    return;
+  }
+  (data || []).forEach(r => { hendoPast[r.year_month] = r; });
+  renderHendo();
+}
+
+// 選んだ月は入力欄の金額を使うので、打ち込むとすぐ変わる
+function renderHendo() {
+  if (!currentMonth) return;
+  const past = [1, 2, 3, 4, 5].map(n => monthsBack(currentMonth, n));
+  const label = ym => Number(ym.split('-')[1]) + '月';
+  const diffCell = (cur, prev) => {
+    if (prev === null) return '<td class="no-data">-</td>';
+    const d = cur - prev;
+    if (d === 0) return '<td class="same">±0</td>';
+    return `<td class="${d > 0 ? 'minus' : 'plus'}">${d > 0 ? '+' : '−'}${Math.abs(d).toLocaleString('ja-JP')}</td>`;
+  };
+  const row = (name, cur, vals, cls) => `<tr${cls ? ` class="${cls}"` : ''}><td>${name}</td><td class="cur">${fmt(cur)}</td>`
+    + diffCell(cur, vals[0]) + vals.map(v => v === null ? '<td class="no-data">-</td>' : `<td>${fmt(v)}</td>`).join('') + '</tr>';
+
+  document.getElementById('hendoHead').innerHTML =
+    `<th>項目</th><th>${label(currentMonth)}</th><th>前月比</th>` + past.map(m => `<th>${label(m)}</th>`).join('');
+
+  const rows = [];
+  let curTotal = 0;
+  const pastTotal = past.map(m => hendoPast[m] ? 0 : null);
+  HENDO_FIELDS.forEach(([f, name]) => {
+    const cur  = fval('f_' + f);
+    const vals = past.map(m => hendoPast[m] ? (hendoPast[m][f] || 0) : null);
+    curTotal += cur;
+    vals.forEach((v, i) => { if (v !== null) pastTotal[i] += v; });
+    if (cur || vals.some(v => v)) rows.push(row(name, cur, vals));
+  });
+  rows.push(row('変動費 合計', curTotal, pastTotal, 'total-row'));
+  document.getElementById('hendoBody').innerHTML = rows.join('');
 }
 
 // ── 月データ読み込み ──────────────────────────────
 async function loadMonth() {
   if (!currentMonth) return;
+  loadHendo();
   showLoading();
   const { data } = await supabase
     .from('anella_monthly_finance')

@@ -168,6 +168,11 @@
   <div class="card">
     <h2>📅 <span id="s-title">今月の目標</span></h2>
     <div style="margin:2px 0 10px;padding:8px 12px;border-left:4px solid var(--accent);background:var(--bg);font-size:14px;font-weight:700;line-height:1.6">利用数目標の記入は毎月5日まで</div>
+    <div class="monthnav">
+      <button id="s-prev" onclick="moveSetMonth(-1)">←</button>
+      <div class="now" id="s-month">—</div>
+      <button id="s-next" onclick="moveSetMonth(1)">→</button>
+    </div>
 
     <!-- 保存済みの月はこちらだけ出る -->
     <div id="s-view" style="display:none">
@@ -362,6 +367,7 @@ let settings      = null;   // 今月の設定
 let monthTotals   = 0;      // 当月の利用人数の合計
 let monthDates    = [];     // 当月で日報がある日付
 let listYm        = ymOf(new Date());
+let setYm         = listYm; // 目標の欄に出している月（日付の月とは別に切り替えられる）
 let busy          = false;
 
 /* ===== 起動 ===== */
@@ -395,11 +401,18 @@ async function onDateChange() {
   recalc();
 }
 
+/* 目標の欄だけ前後の月に切り替える（来月分を前もって入れられるように） */
+async function moveSetMonth(step) {
+  await loadSettings(addMonth(setYm, step));
+  recalc();
+}
+
 async function loadSettings(ym) {
   const { data, error } = await supabase
     .from('nippo_monthly_settings').select('*').eq('year_month', ym).maybeSingle();
   if (error) { toast('設定の読み込みに失敗: ' + error.message, true); return; }
   settings = data;
+  setYm = ym;
   showSettings(ym);
 }
 
@@ -413,6 +426,13 @@ function showSettings(ym) {
   set('s-weekday',  r.weekday_target);
   set('s-weekend',  r.weekend_target == null ? 5 : r.weekend_target);
 
+  const label = x => Number(x.slice(5, 7)) + '月';
+  document.getElementById('s-month').textContent    = `${ym.slice(0, 4)}年${mon}`;
+  document.getElementById('s-prev').textContent     = '← ' + label(addMonth(ym, -1));
+  document.getElementById('s-next').textContent     = label(addMonth(ym, 1)) + ' →';
+  // 累計と必要人数は日付の月の数字なので、ほかの月を出している間は隠す
+  document.getElementById('calc-box').style.display =
+    ym === document.getElementById('f-date').value.slice(0, 7) ? '' : 'none';
   document.getElementById('s-title').textContent    = mon + 'の目標';
   document.getElementById('l-target').textContent   = mon + 'の目標日数';
   document.getElementById('l-business').textContent = mon + 'の営業日数';
@@ -518,9 +538,7 @@ function getAbsentDetails() {
 
 /* ===== 月ごとの設定を保存 ===== */
 async function saveSettings() {
-  const d = document.getElementById('f-date').value;
-  if (!d) return;
-  const ym = d.slice(0, 7);
+  const ym = setYm;
   const mon = Number(ym.slice(5, 7)) + '月';
   const last = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate();
   const t = numOrNull('s-target'), b = numOrNull('s-business');
@@ -828,6 +846,7 @@ async function openForEdit(d) {
 function pad(n){ return String(n).padStart(2,'0'); }
 function dateStr(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
 function ymOf(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; }
+function addMonth(ym, step){ const [y,m] = ym.split('-').map(Number); return ymOf(new Date(y, m - 1 + step, 1)); }
 function monthRange(ym){
   const [y,m] = ym.split('-').map(Number);
   return { from: `${y}-${pad(m)}-01`, to: `${y}-${pad(m)}-${pad(new Date(y,m,0).getDate())}` };

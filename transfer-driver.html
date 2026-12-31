@@ -7,23 +7,23 @@
   <title>ANELLA 送迎表</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <style>
     :root {
-      --bg: #FDF6EE;
-      --surface: #FFFAF4;
-      --primary: #C96A3B;
-      --primary-light: #E8946A;
-      --accent: #4A7C6F;
-      --accent-light: #6FA898;
-      --text: #2C1F14;
-      --text-mid: #6B4F3A;
-      --text-soft: #A88870;
-      --border: #E8D5C0;
-      --shadow: rgba(150, 80, 30, 0.12);
-      --warn: #D4502A;
+      --bg: #F1F8F8;
+      --surface: #FFFFFF;
+      --primary: #2F7877;
+      --primary-light: #6DB0B0;
+      --accent: #8A5F47;
+      --accent-light: #A97E66;
+      --text: #4A3327;
+      --text-mid: #5A3F2F;
+      --text-soft: #7C6757;
+      --border: #CFE4E4;
+      --shadow: rgba(60,110,112, 0.12);
+      --warn: #CF4F38;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -156,7 +156,7 @@
       color: #fff;
     }
     .section-header.go11 {
-      background: linear-gradient(135deg, #3B7BC9 0%, #6AA0E0 100%);
+      background: linear-gradient(135deg, #5673C4 0%, #8AA2DE 100%);
       color: #fff;
     }
     .section-header.return16 {
@@ -236,7 +236,7 @@
       border-bottom: none;
     }
     .rider-item:active {
-      background: rgba(201,106,59,0.04);
+      background: rgba(47,120,119,0.04);
     }
     .rider-order-badge {
       width: 36px;
@@ -251,7 +251,7 @@
       color: #fff;
     }
     .go .rider-order-badge { background: var(--primary); }
-    .go11 .rider-order-badge { background: #3B7BC9; }
+    .go11 .rider-order-badge { background: #5673C4; }
     .return15 .rider-order-badge { background: var(--accent); }
     .return16 .rider-order-badge { background: #5B6C8A; }
     .rider-info {
@@ -307,7 +307,7 @@
       flex-shrink: 0;
     }
     .note-btn:active {
-      background: rgba(201,106,59,0.1);
+      background: rgba(47,120,119,0.1);
     }
 
     /* ===== 空状態 ===== */
@@ -366,7 +366,7 @@
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(44,31,20,0.6);
+      background: rgba(74,51,39,0.6);
       z-index: 500;
       display: none;
       align-items: flex-end;
@@ -513,18 +513,36 @@
     }
   
     /* ===== ログイン画面 ===== */
-    #loginScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: #eef2f7; position: fixed; inset: 0; z-index: 9999; }
-    #loginScreen .login-card { background: #fff; border: 1px solid #d8dee6; border-radius: 20px; padding: 40px 36px; width: 100%; max-width: 400px; box-shadow: 0 8px 32px rgba(0,0,0,.12); }
-    #loginScreen .login-logo { font-size: 24px; font-weight: 700; color: #1a5276; text-align: center; margin-bottom: 4px; }
-    #loginScreen .login-sub { font-size: 13px; color: #7a8794; text-align: center; margin-bottom: 28px; }
+    #loginScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: #F1F8F8; position: fixed; inset: 0; z-index: 9999; }
+    #loginScreen .login-card { background: #fff; border: 1px solid #CFE4E4; border-radius: 20px; padding: 40px 36px; width: 100%; max-width: 400px; box-shadow: 0 8px 32px rgba(0,0,0,.12); }
+    #loginScreen .login-logo { font-size: 24px; font-weight: 700; color: #2F7877; text-align: center; margin-bottom: 4px; }
+    #loginScreen .login-sub { font-size: 13px; color: #7C6757; text-align: center; margin-bottom: 28px; }
     #loginScreen .login-field { margin-bottom: 16px; }
-    #loginScreen .login-field label { display: block; font-size: 13px; font-weight: 700; color: #48545f; margin-bottom: 6px; }
-    #loginScreen .login-field input { width: 100%; padding: 13px 14px; background: #f7f9fb; border: 1px solid #d8dee6; border-radius: 10px; font-family: inherit; font-size: 16px; outline: none; }
-    #loginScreen .login-field input:focus { border-color: #1a5276; }
-    #loginScreen .login-btn { width: 100%; padding: 15px; background: #1a5276; color: #fff; border: none; border-radius: 12px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    #loginScreen .login-field label { display: block; font-size: 13px; font-weight: 700; color: #5A3F2F; margin-bottom: 6px; }
+    #loginScreen .login-field input { width: 100%; padding: 13px 14px; background: #F1F8F8; border: 1px solid #CFE4E4; border-radius: 10px; font-family: inherit; font-size: 16px; outline: none; }
+    #loginScreen .login-field input:focus { border-color: #2F7877; }
+    #loginScreen .login-btn { width: 100%; padding: 15px; background: #2F7877; color: #fff; border: none; border-radius: 12px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; }
     #loginScreen .login-btn:disabled { opacity: .5; cursor: not-allowed; }
-    #loginScreen .login-err { color: #c0392b; font-size: 13px; margin-top: 10px; text-align: center; display: none; }
+    #loginScreen .login-err { color: #CF4F38; font-size: 13px; margin-top: 10px; text-align: center; display: none; }
     #loginScreen .login-err.active { display: block; }
+
+/* ===== アネラブルーの見た目（色・書体・わんちゃん。動きには関係しない） ===== */
+@media screen{ body,input,select,textarea,button,[class*="logo"],[class*="heading"],[class*="title"],[class*="date-main"],.brand,.stat-num,.cal-month,.complete-title,.login-tagline{font-family:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Noto Sans JP',sans-serif!important} }
+.login-card{border-radius:26px;border:2px solid #CAE3E3}
+.login-logo::before{content:'';display:block;width:104px;height:104px;margin:0 auto 12px;border-radius:50%;background:#CAE3E3 url(images/anella-dog.png) center/cover}
+.login-logo{color:#5A3F2F!important;font-weight:800}
+.login-btn{border-radius:999px!important}
+
+.app-header{background:#CAE3E3!important;color:#5A3F2F!important;border-bottom:3px solid #5A3F2F;box-shadow:none!important}
+.header-logo{color:#5A3F2F!important;font-weight:800}
+.header-logo::before{content:'';width:46px;height:46px;border-radius:50%;background:#fff url(images/anella-dog.png) center/cover;border:2px solid #fff;flex-shrink:0}
+
+.header-logo{position:relative;padding-left:57px;min-height:46px;line-height:1.35} .header-logo::before{position:absolute;left:0;top:0}
+.header-logo span,.date-main{color:#5A3F2F} .date-main{font-weight:800;font-size:26px}
+.date-nav-btn{border-color:#5A3F2F!important;color:#5A3F2F!important;background:#fff!important}
+.date-nav-btn{border-radius:50%} .date-nav-btn:active{background:#E4F2F2!important}
+.login-btn{background:#BFDEDE!important;color:#5A3F2F!important;box-shadow:inset 0 0 0 2px #5A3F2F!important}
+.login-btn:disabled{background:#E6EDED!important;color:#7C6757!important;box-shadow:inset 0 0 0 2px #C3D3D3!important}
 </style>
 </head>
 <body>

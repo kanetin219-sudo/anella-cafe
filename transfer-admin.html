@@ -7,24 +7,24 @@
   <title>送迎管理 | ANELLA CAFE 就労継続支援B型</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <style>
     :root {
-      --bg: #FDF6EE;
-      --surface: #FFFAF4;
-      --primary: #C96A3B;
-      --primary-light: #E8946A;
-      --accent: #4A7C6F;
-      --accent-light: #6FA898;
-      --text: #2C1F14;
-      --text-mid: #6B4F3A;
-      --text-soft: #A88870;
-      --border: #E8D5C0;
-      --shadow: rgba(150, 80, 30, 0.12);
-      --warn: #D4502A;
-      --warn-bg: #FFF3EE;
+      --bg: #F1F8F8;
+      --surface: #FFFFFF;
+      --primary: #2F7877;
+      --primary-light: #6DB0B0;
+      --accent: #8A5F47;
+      --accent-light: #A97E66;
+      --text: #4A3327;
+      --text-mid: #5A3F2F;
+      --text-soft: #7C6757;
+      --border: #CFE4E4;
+      --shadow: rgba(60,110,112, 0.12);
+      --warn: #CF4F38;
+      --warn-bg: #FFF3EF;
       --gray: #9E9E9E;
       --gray-bg: #F5F5F5;
       --nav-h: 64px;
@@ -53,14 +53,14 @@
       width: 100%; padding: 13px 14px; background: var(--bg); border: 1px solid var(--border);
       border-radius: 10px; font-family: 'Noto Sans JP', sans-serif; font-size: 16px; color: var(--text); outline: none;
     }
-    .login-field input:focus { border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(201,106,59,0.12); }
+    .login-field input:focus { border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(47,120,119,0.12); }
     .login-btn {
       width: 100%; padding: 15px; background: var(--primary); color: #fff; border: none; border-radius: 12px;
       font-family: 'Noto Sans JP', sans-serif; font-size: 16px; font-weight: 700; cursor: pointer;
-      margin-top: 8px; box-shadow: 0 4px 12px rgba(201,106,59,0.3); transition: opacity 0.2s;
+      margin-top: 8px; box-shadow: 0 4px 12px rgba(47,120,119,0.3); transition: opacity 0.2s;
     }
     .login-btn:hover { opacity: 0.9; }
-    .login-btn:disabled { background: #D0B49E; box-shadow: none; cursor: not-allowed; }
+    .login-btn:disabled { background: #B7CFCF; box-shadow: none; cursor: not-allowed; }
     .login-err { color: var(--warn); font-size: 13px; margin-top: 10px; text-align: center; display: none; }
     .login-err.active { display: block; }
 
@@ -122,12 +122,12 @@
       padding: 10px 18px; border: none; border-radius: 10px; font-family: 'Noto Sans JP', sans-serif;
       font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;
     }
-    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 3px 10px rgba(201,106,59,0.25); }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 3px 10px rgba(47,120,119,0.25); }
     .btn-primary:hover { opacity: 0.9; }
-    .btn-accent { background: var(--accent); color: #fff; box-shadow: 0 3px 10px rgba(74,124,111,0.25); }
+    .btn-accent { background: var(--accent); color: #fff; box-shadow: 0 3px 10px rgba(138,95,71,0.25); }
     .btn-accent:hover { opacity: 0.9; }
     .btn-outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
-    .btn-outline:hover { background: rgba(201,106,59,0.06); }
+    .btn-outline:hover { background: rgba(47,120,119,0.06); }
     .btn-warn { background: var(--warn); color: #fff; }
     .btn-warn:hover { opacity: 0.9; }
     .btn-ghost { background: transparent; color: var(--text-soft); border: 1px solid var(--border); }
@@ -138,17 +138,17 @@
       display: inline-flex; align-items: center; justify-content: center;
       padding: 2px 8px; border-radius: 20px; font-size: 12px; font-weight: 700;
     }
-    .badge-green { background: rgba(74,124,111,0.12); color: var(--accent); }
-    .badge-red { background: rgba(212,80,42,0.1); color: var(--warn); }
+    .badge-green { background: rgba(138,95,71,0.12); color: var(--accent); }
+    .badge-red { background: rgba(207,79,56,0.1); color: var(--warn); }
     .badge-gray { background: var(--gray-bg); color: var(--gray); }
-    .badge-primary { background: rgba(201,106,59,0.12); color: var(--primary); }
-    .badge-blue   { background: rgba(59,123,201,0.13); color: #3B7BC9; }
-    .badge-accent { background: rgba(74,124,111,0.13); color: var(--accent); }
-    .group-header-orange { background: rgba(201,106,59,0.07) !important; }
-    .group-header-blue   { background: rgba(59,123,201,0.07) !important; }
-    .group-header-green  { background: rgba(74,124,111,0.07) !important; }
+    .badge-primary { background: rgba(47,120,119,0.12); color: var(--primary); }
+    .badge-blue   { background: rgba(86,115,196,0.13); color: #5673C4; }
+    .badge-accent { background: rgba(138,95,71,0.13); color: var(--accent); }
+    .group-header-orange { background: rgba(47,120,119,0.07) !important; }
+    .group-header-blue   { background: rgba(86,115,196,0.07) !important; }
+    .group-header-green  { background: rgba(138,95,71,0.07) !important; }
     .card-border-orange { border-left: 4px solid var(--primary) !important; }
-    .card-border-blue   { border-left: 4px solid #3B7BC9 !important; }
+    .card-border-blue   { border-left: 4px solid #5673C4 !important; }
     .card-border-green  { border-left: 4px solid var(--accent) !important; }
     .form-group { margin-bottom: 14px; }
     .form-label { display: block; font-size: 13px; font-weight: 700; color: var(--text-mid); margin-bottom: 5px; }
@@ -157,7 +157,7 @@
       border-radius: 10px; font-family: 'Noto Sans JP', sans-serif; font-size: 15px; color: var(--text); outline: none;
     }
     .form-input:focus, .form-select:focus, .form-textarea:focus {
-      border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(201,106,59,0.1);
+      border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(47,120,119,0.1);
     }
     .form-textarea { resize: vertical; min-height: 80px; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -176,7 +176,7 @@
 
     /* ===== モーダル ===== */
     .modal-overlay {
-      position: fixed; inset: 0; background: rgba(44,31,20,0.5); z-index: 500;
+      position: fixed; inset: 0; background: rgba(74,51,39,0.5); z-index: 500;
       display: none; align-items: flex-end; justify-content: center;
     }
     .modal-overlay.active { display: flex; }
@@ -202,7 +202,7 @@
     .home-date-card {
       background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
       color: #fff; border-radius: 20px; padding: 24px; margin-bottom: 16px;
-      box-shadow: 0 6px 24px rgba(201,106,59,0.3);
+      box-shadow: 0 6px 24px rgba(47,120,119,0.3);
     }
     .home-date-label { font-size: 12px; opacity: 0.8; letter-spacing: 0.1em; }
     .home-date-main { font-family: 'DM Serif Display', serif; font-size: 36px; line-height: 1.1; margin: 4px 0; }
@@ -257,8 +257,8 @@
       background: var(--surface); border: 1px solid var(--border); transition: all 0.15s;
       padding: 2px; position: relative;
     }
-    .cal-day:hover { border-color: var(--primary-light); background: rgba(201,106,59,0.04); }
-    .cal-day.today { border-color: var(--primary); background: rgba(201,106,59,0.08); }
+    .cal-day:hover { border-color: var(--primary-light); background: rgba(47,120,119,0.04); }
+    .cal-day.today { border-color: var(--primary); background: rgba(47,120,119,0.08); }
     .cal-day.other-month { opacity: 0.3; pointer-events: none; }
     .cal-day.sunday .cal-day-num { color: var(--warn); }
     .cal-day.saturday .cal-day-num { color: var(--accent); }
@@ -318,7 +318,7 @@
     }
     .rider-item:last-child { margin-bottom: 0; }
     .rider-item.dragging { opacity: 0.5; box-shadow: 0 4px 16px var(--shadow); transform: scale(1.02); }
-    .rider-item.drag-over { border-color: var(--primary); background: rgba(201,106,59,0.06); }
+    .rider-item.drag-over { border-color: var(--primary); background: rgba(47,120,119,0.06); }
     .rider-item.absent { opacity: 0.45; background: var(--gray-bg); text-decoration: line-through; }
     .drag-handle { color: var(--text-soft); font-size: 18px; cursor: grab; user-select: none; }
     .rider-order {
@@ -346,13 +346,13 @@
       border: 1px solid var(--primary-light); background: transparent; cursor: pointer;
       color: var(--primary); transition: all 0.2s; white-space: nowrap;
     }
-    .rider-detail-btn:hover { background: rgba(201,106,59,0.1); }
+    .rider-detail-btn:hover { background: rgba(47,120,119,0.1); }
     .rider-switch-btn {
       padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700;
       border: 1px solid var(--accent); background: transparent; cursor: pointer;
       color: var(--accent); transition: all 0.2s; white-space: nowrap;
     }
-    .rider-switch-btn:hover { background: rgba(74,124,111,0.1); }
+    .rider-switch-btn:hover { background: rgba(138,95,71,0.1); }
     .add-rider-btn { width: 100%; text-align: center; padding: 12px; margin: 8px 0; }
 
     /* ===== 利用者管理 ===== */
@@ -363,7 +363,7 @@
     }
     .user-list-table td { padding: 12px; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: middle; }
     .user-list-table tr:last-child td { border-bottom: none; }
-    .user-list-table tr:hover td { background: rgba(201,106,59,0.04); }
+    .user-list-table tr:hover td { background: rgba(47,120,119,0.04); }
     .user-list-table .actions { display: flex; gap: 6px; }
     .inactive-row td { opacity: 0.5; }
     .schedule-panel {
@@ -378,7 +378,7 @@
     }
     .dow-check label { font-size: 12px; font-weight: 700; color: var(--text-mid); }
     .dow-check input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); }
-    .dow-check.checked { background: rgba(201,106,59,0.08); border-color: var(--primary-light); }
+    .dow-check.checked { background: rgba(47,120,119,0.08); border-color: var(--primary-light); }
     .sched-row { display: grid; grid-template-columns: auto 1fr 1fr 1fr 1fr; gap: 8px; align-items: center; margin-bottom: 8px; font-size: 13px; }
     .sched-row-label { font-weight: 700; color: var(--text-mid); min-width: 24px; }
     .sched-row select { padding: 7px 8px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; background: var(--bg); color: var(--text); outline: none; }
@@ -414,7 +414,7 @@
       font-weight: 700; text-align: center; white-space: nowrap;
     }
     .print-table td { padding: 8px; border: 1px solid var(--border); text-align: center; vertical-align: middle; }
-    .print-table tr:nth-child(even) td { background: rgba(201,106,59,0.03); }
+    .print-table tr:nth-child(even) td { background: rgba(47,120,119,0.03); }
     .print-table .sun td { color: var(--warn); }
     .print-table .sat td { color: var(--accent); }
 
@@ -467,15 +467,15 @@
     .week-table td { padding: 4px 2px; border: 1px solid var(--border); text-align: center; vertical-align: middle; }
     .week-name-cell { text-align: left !important; padding: 6px 8px !important; font-weight: 700; font-size: 12px; min-width: 70px; position: sticky; left: 0; background: var(--surface); z-index: 1; white-space: nowrap; }
     .week-cell { min-height: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; border-radius: 6px; padding: 4px 2px; transition: background 0.15s; }
-    .week-cell:hover { background: rgba(201,106,59,0.1); }
-    .week-cell.attend { background: rgba(74,124,111,0.08); }
+    .week-cell:hover { background: rgba(47,120,119,0.1); }
+    .week-cell.attend { background: rgba(138,95,71,0.08); }
     .week-cell-time { font-size: 11px; font-weight: 700; color: var(--primary); line-height: 1.3; }
     .week-cell-dropoff { font-size: 10px; color: var(--accent); }
     .week-cell.off { color: var(--text-soft); font-size: 10px; }
 
     /* ===== ローディング ===== */
     .loading-overlay {
-      position: fixed; inset: 0; background: rgba(253,246,238,0.8); z-index: 9000;
+      position: fixed; inset: 0; background: rgba(241,248,248,0.8); z-index: 9000;
       display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px;
     }
     .spinner { width: 40px; height: 40px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
@@ -484,7 +484,32 @@
     /* ===== ドロップゾーン ===== */
     .drop-zone { min-height: 40px; }
     .empty-state { text-align: center; padding: 24px; color: var(--text-soft); font-size: 14px; }
-  </style>
+
+/* ===== アネラブルーの見た目（色・書体・わんちゃん。動きには関係しない） ===== */
+@media screen{ body,input,select,textarea,button,[class*="logo"],[class*="heading"],[class*="title"],[class*="date-main"],.brand,.stat-num,.cal-month,.complete-title,.login-tagline{font-family:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Noto Sans JP',sans-serif!important} }
+.login-card{border-radius:26px;border:2px solid #CAE3E3}
+.login-logo::before{content:'';display:block;width:104px;height:104px;margin:0 auto 12px;border-radius:50%;background:#CAE3E3 url(images/anella-dog.png) center/cover}
+.login-logo{color:#5A3F2F!important;font-weight:800}
+.login-btn{border-radius:999px!important}
+
+.app-header{background:#CAE3E3!important;color:#5A3F2F!important;border-bottom:3px solid #5A3F2F;box-shadow:none!important}
+.header-logo{color:#5A3F2F!important;font-weight:800}
+.header-logo::before{content:'';width:38px;height:38px;border-radius:50%;background:#fff url(images/anella-dog.png) center/cover;border:2px solid #fff;flex-shrink:0}
+
+.app-header{padding-top:8px;padding-bottom:8px}
+.header-logo{position:relative;padding-left:48px;min-height:38px;line-height:1.3} .header-logo::before{position:absolute;left:0;top:0}
+.header-logo span,.header-user{color:#5A3F2F} .logout-btn{border-color:#5A3F2F!important;color:#5A3F2F!important;background:#fff!important}
+@media (max-width:560px){.app-header{padding-left:12px;padding-right:12px} .header-logo{font-size:16px} .header-user{max-width:88px}}
+.header-logo,.logout-btn{white-space:nowrap}
+.card{border-radius:20px} .btn{border-radius:999px} .btn-sm{border-radius:14px}
+.home-date-main,.stat-num,.cal-month{font-weight:800}
+.home-date-card{background:#CAE3E3;color:#5A3F2F;border:2px solid #fff;box-shadow:0 4px 16px rgba(60,110,112,.14)} .home-date-label,.home-date-sub{opacity:1}
+.cal-dow:last-child,.cal-day.saturday .cal-day-num,.print-table .sat td{color:#5673C4}
+.week-cell.attend{background:#E4F2F2}
+.group-header[style*="f0fdf4"]{background:#F6EEE8!important}
+.login-btn,.btn-primary{background:#BFDEDE!important;color:#5A3F2F!important;box-shadow:inset 0 0 0 2px #5A3F2F!important}
+.login-btn:disabled,.btn-primary:disabled{background:#E6EDED!important;color:#7C6757!important;box-shadow:inset 0 0 0 2px #C3D3D3!important}
+</style>
 </head>
 <body>
 

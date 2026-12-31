@@ -7,24 +7,24 @@
   <title>管理画面 | ANELLA CAFE トリミング</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <style>
     :root {
-      --bg: #FDF6EE;
-      --surface: #FFFAF4;
-      --primary: #C96A3B;
-      --primary-light: #E8946A;
-      --accent: #4A7C6F;
-      --accent-light: #6FA898;
-      --text: #2C1F14;
-      --text-mid: #6B4F3A;
-      --text-soft: #A88870;
-      --border: #E8D5C0;
-      --shadow: rgba(150, 80, 30, 0.12);
-      --warn: #D4502A;
-      --warn-bg: #FFF3EE;
+      --bg: #F1F8F8;
+      --surface: #FFFFFF;
+      --primary: #2F7877;
+      --primary-light: #6DB0B0;
+      --accent: #8A5F47;
+      --accent-light: #A97E66;
+      --text: #4A3327;
+      --text-mid: #5A3F2F;
+      --text-soft: #7C6757;
+      --border: #CFE4E4;
+      --shadow: rgba(60,110,112, 0.12);
+      --warn: #CF4F38;
+      --warn-bg: #FFF3EF;
       --gray: #9E9E9E;
       --gray-bg: #F5F5F5;
     }
@@ -51,10 +51,10 @@
     .login-btn {
       width: 100%; padding: 15px; background: var(--primary); color: #fff; border: none; border-radius: 12px;
       font-family: 'Noto Sans JP', sans-serif; font-size: 16px; font-weight: 700; cursor: pointer;
-      margin-top: 8px; box-shadow: 0 4px 12px rgba(201,106,59,0.3); transition: opacity 0.2s;
+      margin-top: 8px; box-shadow: 0 4px 12px rgba(47,120,119,0.3); transition: opacity 0.2s;
     }
     .login-btn:hover { opacity: 0.9; }
-    .login-btn:disabled { background: #D0B49E; box-shadow: none; cursor: not-allowed; }
+    .login-btn:disabled { background: #B7CFCF; box-shadow: none; cursor: not-allowed; }
     .login-err { color: var(--warn); font-size: 13px; margin-top: 10px; text-align: center; display: none; }
     .login-err.active { display: block; }
 
@@ -159,8 +159,8 @@
       display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 20px;
       font-size: 12px; font-weight: 700; white-space: nowrap;
     }
-    .status-badge.booked { background: var(--warn-bg); color: var(--primary); border: 1px solid #F0C4B0; }
-    .status-badge.visited { background: #E8F5E9; color: var(--accent); border: 1px solid #C8E0DB; }
+    .status-badge.booked { background: var(--warn-bg); color: var(--primary); border: 1px solid #F1C9BE; }
+    .status-badge.visited { background: #F6EEE8; color: var(--accent); border: 1px solid #CAE3E3; }
     .status-badge.cancelled { background: var(--gray-bg); color: var(--gray); border: 1px solid #ddd; }
     .res-info { display: flex; gap: 16px; font-size: 12px; color: var(--text-soft); flex-wrap: wrap; }
     .res-memo-preview { font-size: 12px; color: var(--accent); margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); }
@@ -203,7 +203,7 @@
     }
     .status-btn:hover { border-color: var(--primary-light); }
     .status-btn.active-booked { border-color: var(--primary); background: var(--warn-bg); color: var(--primary); }
-    .status-btn.active-visited { border-color: var(--accent); background: #E8F5E9; color: var(--accent); }
+    .status-btn.active-visited { border-color: var(--accent); background: #F6EEE8; color: var(--accent); }
     .status-btn.active-cancelled { border-color: var(--gray); background: var(--gray-bg); color: var(--gray); }
 
     .memo-area {
@@ -241,19 +241,19 @@
     .block-list { display: flex; flex-direction: column; gap: 8px; }
     .block-item {
       display: flex; align-items: center; justify-content: space-between;
-      background: var(--warn-bg); border: 1px solid #F0C4B0; border-radius: 10px; padding: 12px 14px;
+      background: var(--warn-bg); border: 1px solid #F1C9BE; border-radius: 10px; padding: 12px 14px;
     }
     .block-item-info { font-size: 14px; font-weight: 700; color: var(--text); }
     .block-item-sub { font-size: 12px; color: var(--text-soft); margin-top: 2px; }
     .del-block-btn {
-      padding: 6px 12px; background: none; border: 1px solid #F0C4B0; border-radius: 6px;
+      padding: 6px 12px; background: none; border: 1px solid #F1C9BE; border-radius: 6px;
       font-family: 'Noto Sans JP', sans-serif; font-size: 12px; color: var(--warn); cursor: pointer;
     }
     .del-block-btn:hover { background: var(--warn-bg); }
     .no-blocks { text-align: center; color: var(--text-soft); font-size: 13px; padding: 20px; }
 
     /* ── ローディング ── */
-    .loading-overlay { display: none; position: fixed; inset: 0; background: rgba(253,246,238,0.8); z-index: 200; align-items: center; justify-content: center; flex-direction: column; gap: 14px; }
+    .loading-overlay { display: none; position: fixed; inset: 0; background: rgba(241,248,248,0.8); z-index: 200; align-items: center; justify-content: center; flex-direction: column; gap: 14px; }
     .loading-overlay.active { display: flex; }
     .spinner { width: 40px; height: 40px; border: 4px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -283,10 +283,10 @@
     .karte-owner { font-size: 13px; color: var(--text-mid); }
     .karte-memos { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     .karte-memo-tag {
-      font-size: 11px; padding: 3px 8px; border-radius: 20px; background: #F0F8F6;
-      border: 1px solid #C8E0DB; color: var(--accent);
+      font-size: 11px; padding: 3px 8px; border-radius: 20px; background: #EDF7F7;
+      border: 1px solid #CAE3E3; color: var(--accent);
     }
-    .karte-memo-tag.warn { background: var(--warn-bg); border-color: #F0C4B0; color: var(--warn); }
+    .karte-memo-tag.warn { background: var(--warn-bg); border-color: #F1C9BE; color: var(--warn); }
     .no-kartes { text-align: center; padding: 40px 20px; color: var(--text-soft); font-size: 14px; }
 
     .karte-section { margin-bottom: 18px; }
@@ -324,7 +324,28 @@
       .res-info { gap: 8px; }
       .karte-field-grid { grid-template-columns: 1fr; }
     }
-  </style>
+
+/* ===== アネラブルーの見た目（色・書体・わんちゃん。動きには関係しない） ===== */
+@media screen{ body,input,select,textarea,button,[class*="logo"],[class*="heading"],[class*="title"],[class*="date-main"],.brand,.stat-num,.cal-month,.complete-title,.login-tagline{font-family:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Noto Sans JP',sans-serif!important} }
+.login-card{border-radius:26px;border:2px solid #CAE3E3}
+.login-logo::before{content:'';display:block;width:104px;height:104px;margin:0 auto 12px;border-radius:50%;background:#CAE3E3 url(images/anella-dog.png) center/cover}
+.login-logo{color:#5A3F2F!important;font-weight:800}
+.login-btn{border-radius:999px!important}
+
+.admin-header{background:#CAE3E3!important;color:#5A3F2F!important;border-bottom:3px solid #5A3F2F;box-shadow:none!important}
+.admin-header-logo{color:#5A3F2F!important;font-weight:800}
+.admin-header-logo::before{content:'';width:38px;height:38px;border-radius:50%;background:#fff url(images/anella-dog.png) center/cover;border:2px solid #fff;flex-shrink:0}
+
+.admin-header{padding-top:8px;padding-bottom:8px} .admin-header-logo{display:flex;align-items:center;gap:9px}
+@media (max-width:560px){.admin-header{padding-left:12px;padding-right:12px} .admin-header-logo{font-size:16px} .admin-user{max-width:92px;overflow:hidden;text-overflow:ellipsis}}
+.admin-header-logo,.logout-btn,.admin-user{white-space:nowrap}
+.admin-user{color:#5A3F2F} .modal-title{color:#5A3F2F;font-weight:800}
+.logout-btn{border-color:#5A3F2F!important;color:#5A3F2F!important;background:#fff!important}
+.status-badge.booked{background:#E4F2F2;border-color:#CAE3E3} .status-badge.visited{border-color:#E3CFC2}
+.status-btn.active-booked{background:#E4F2F2}
+.login-btn,.add-block-btn{background:#BFDEDE!important;color:#5A3F2F!important;box-shadow:inset 0 0 0 2px #5A3F2F!important}
+.login-btn:disabled,.add-block-btn:disabled{background:#E6EDED!important;color:#7C6757!important;box-shadow:inset 0 0 0 2px #C3D3D3!important}
+</style>
 </head>
 <body>
 

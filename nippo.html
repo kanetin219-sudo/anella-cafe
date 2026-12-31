@@ -7,14 +7,14 @@
 <title>日報｜ANELLA CAFE 大分店</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="auth-guard.js"></script>
 <style>
   :root{
-    --bg:#FDF6EE; --card:#FFFAF4; --accent:#C96A3B; --accent2:#E8946A;
-    --text:#2C1F14; --sub:#6B4F3A; --line:#E8D5C0; --ok:#4E8C5B; --warn:#C96A3B;
+    --bg:#F1F8F8; --card:#FFFFFF; --accent:#2F7877; --accent2:#6DB0B0;
+    --text:#4A3327; --sub:#6B5140; --line:#CFE4E4; --ok:#2F7877; --warn:#CF4F38;
   }
   *{box-sizing:border-box}
   body{
@@ -24,13 +24,13 @@
   }
   header{
     background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 100%);
-    color:#FFFAF4; padding:18px 16px 14px; position:sticky; top:0; z-index:50;
+    color:#FFFFFF; padding:18px 16px 14px; position:sticky; top:0; z-index:50;
   }
   header .brand{font-family:'DM Serif Display',serif; font-size:19px; letter-spacing:.04em}
   header .sub{font-size:12px; opacity:.92; margin-top:2px}
   header .logout{
     position:absolute; right:14px; top:18px; background:rgba(255,255,255,.22);
-    color:#FFFAF4; border:none; border-radius:7px; padding:6px 11px;
+    color:#FFFFFF; border:none; border-radius:7px; padding:6px 11px;
     font-family:inherit; font-size:12px; cursor:pointer;
   }
   .tabs{display:flex; background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:66px; z-index:49}
@@ -45,7 +45,7 @@
 
   .card{
     background:var(--card); border:1px solid var(--line); border-radius:14px;
-    padding:16px; margin-bottom:14px; box-shadow:0 2px 10px rgba(150,80,30,.05);
+    padding:16px; margin-bottom:14px; box-shadow:0 2px 10px rgba(60,110,112,.05);
   }
   .card h2{
     margin:0 0 12px; font-size:15px; color:var(--accent); letter-spacing:.03em;
@@ -81,7 +81,7 @@
   .rowhead{display:flex; gap:7px; font-size:11px; color:var(--sub); margin-bottom:4px; padding-right:43px}
   .rowhead span{flex:1}
 
-  .calc{background:#F7EADF; border:1px solid var(--line); border-radius:12px; padding:13px; margin-top:6px}
+  .calc{background:#E4F2F2; border:1px solid var(--line); border-radius:12px; padding:13px; margin-top:6px}
   .calc .asof{font-size:11px; color:var(--sub); margin-bottom:9px}
   .calc-grid{display:grid; grid-template-columns:1fr 1fr; gap:9px}
   .calc-item{background:var(--card); border-radius:9px; padding:9px 11px}
@@ -100,12 +100,12 @@
     font-size:15px; font-weight:700; cursor:pointer; letter-spacing:.04em;
   }
   .btn-save{background:var(--card); color:var(--accent); border:1.5px solid var(--accent)}
-  .btn-send{background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 100%); color:#FFFAF4}
+  .btn-send{background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 100%); color:#FFFFFF}
   .btn:disabled{opacity:.55; cursor:default}
 
   .status-badge{font-size:11px; border-radius:999px; padding:2px 9px; font-weight:700}
-  .st-draft{background:#EFE4D6; color:var(--sub)}
-  .st-submitted{background:#E2F0E4; color:var(--ok)}
+  .st-draft{background:#F6EEE8; color:var(--sub)}
+  .st-submitted{background:#DDF0F0; color:var(--ok)}
 
   .listrow{
     background:var(--card); border:1px solid var(--line); border-radius:11px;
@@ -135,19 +135,37 @@
 
   .toast{
     position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(16px);
-    background:var(--text); color:#FFFAF4; padding:12px 20px; border-radius:11px;
+    background:var(--text); color:#FFFFFF; padding:12px 20px; border-radius:11px;
     font-size:14px; opacity:0; pointer-events:none; transition:.25s; z-index:200;
     max-width:90vw; text-align:center;
   }
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
-  .toast.err{background:#8C3B2A}
+  .toast.err{background:#A63F2C}
   .hint{font-size:12px; color:var(--sub); margin-top:5px; line-height:1.6}
   .err-box{
-    background:#FBE9E4; border:1px solid #E8B8A8; color:#8C3B2A; border-radius:10px;
+    background:#FFF3EF; border:1px solid #F1C9BE; color:#A63F2C; border-radius:10px;
     padding:11px 13px; font-size:13px; margin-bottom:12px; display:none; line-height:1.7;
   }
   .err-box.show{display:block}
   .err-box ul{margin:5px 0 0; padding-left:18px}
+
+/* ===== アネラブルーの見た目（色・書体・わんちゃん。動きには関係しない） ===== */
+@media screen{ body,input,select,textarea,button,[class*="logo"],[class*="heading"],[class*="title"],[class*="date-main"],.brand,.stat-num,.cal-month,.complete-title,.login-tagline{font-family:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Noto Sans JP',sans-serif!important} }
+header{background:#CAE3E3;color:#5A3F2F;border-bottom:3px solid #5A3F2F;padding:9px 14px 8px 70px;height:66px}
+header::before{content:'';position:absolute;left:13px;top:7px;width:46px;height:46px;border-radius:50%;background:#fff url(images/anella-dog.png) center/cover;border:2px solid #fff}
+header .brand{font-weight:800} header .sub{opacity:1;margin-top:0}
+header .logout{background:#fff;color:#5A3F2F;border:1px solid #5A3F2F;border-radius:999px;top:16px}
+.card{border-radius:20px} .btn,.addbtn{border-radius:999px}
+.card h2{color:#5A3F2F} .btn-send{background:var(--accent)}
+#__anellaAuthOverlay{background:#F1F8F8!important;font-family:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Noto Sans JP',sans-serif!important}
+#__anellaAuthOverlay>div{background:#fff!important;border:2px solid #CAE3E3!important;border-radius:26px!important;box-shadow:0 8px 32px rgba(60,110,112,.15)!important}
+#__anellaAuthOverlay>div>div:first-child>div:nth-child(1){width:104px;height:104px;margin:0 auto 12px!important;border-radius:50%;font-size:0!important;background:#CAE3E3 url(images/anella-dog.png) center/cover}
+#__anellaAuthOverlay>div>div:first-child>div:nth-child(2){color:#5A3F2F!important;font-family:inherit!important;font-weight:800}
+#__anellaAuthOverlay label,#__anellaAuthOverlay>div>div:first-child>div:nth-child(3){color:#5A3F2F!important}
+#__anellaAuthOverlay input{background:#F1F8F8!important;border-color:#CFE4E4!important;color:#4A3327!important}
+#__ag_btn{background:#2F7877!important;border-radius:999px!important} #__ag_err{color:#CF4F38!important}
+.btn-send,#__ag_btn{background:#BFDEDE!important;color:#5A3F2F!important;box-shadow:inset 0 0 0 2px #5A3F2F!important}
+.btn-send:disabled,#__ag_btn:disabled{background:#E6EDED!important;color:#7C6757!important;box-shadow:inset 0 0 0 2px #C3D3D3!important}
 </style>
 </head>
 <body>

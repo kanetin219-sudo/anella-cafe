@@ -7,24 +7,24 @@
   <title>トリミング予約 | ANELLA CAFE 大分店</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <style>
     :root {
-      --bg: #FDF6EE;
-      --surface: #FFFAF4;
-      --primary: #C96A3B;
-      --primary-light: #E8946A;
-      --accent: #4A7C6F;
-      --accent-light: #6FA898;
-      --text: #2C1F14;
-      --text-mid: #6B4F3A;
-      --text-soft: #A88870;
-      --border: #E8D5C0;
-      --shadow: rgba(150, 80, 30, 0.12);
-      --warn: #D4502A;
-      --warn-bg: #FFF3EE;
+      --bg: #F1F8F8;
+      --surface: #FFFFFF;
+      --primary: #2F7877;
+      --primary-light: #6DB0B0;
+      --accent: #8A5F47;
+      --accent-light: #A97E66;
+      --text: #4A3327;
+      --text-mid: #5A3F2F;
+      --text-soft: #7C6757;
+      --border: #CFE4E4;
+      --shadow: rgba(60,110,112, 0.12);
+      --warn: #CF4F38;
+      --warn-bg: #FFF3EF;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg); color: var(--text); font-family: 'Noto Sans JP', sans-serif; font-size: 16px; line-height: 1.7; min-height: 100vh; }
@@ -117,8 +117,8 @@
     .cal-month { font-size: 16px; font-weight: 700; color: var(--text); }
     .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
     .cal-weekday { text-align: center; font-size: 11px; font-weight: 700; color: var(--text-soft); padding: 4px 0; }
-    .cal-weekday.sun { color: #D4502A; }
-    .cal-weekday.sat { color: #4A7C6F; }
+    .cal-weekday.sun { color: #CF4F38; }
+    .cal-weekday.sat { color: #3B7BC9; }
     .cal-day { text-align: center; padding: 8px 4px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--text); transition: all 0.2s; border: 2px solid transparent; min-height: 38px; display: flex; align-items: center; justify-content: center; }
     .cal-day:hover:not(.disabled):not(.empty) { background: var(--warn-bg); border-color: var(--primary-light); }
     .cal-day.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
@@ -126,8 +126,8 @@
     .cal-day.today.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
     .cal-day.disabled { color: var(--border); cursor: not-allowed; }
     .cal-day.empty { cursor: default; }
-    .cal-day.sun:not(.disabled):not(.empty) { color: #D4502A; }
-    .cal-day.sat:not(.disabled):not(.empty) { color: #4A7C6F; }
+    .cal-day.sun:not(.disabled):not(.empty) { color: #CF4F38; }
+    .cal-day.sat:not(.disabled):not(.empty) { color: #3B7BC9; }
 
     /* ── 時間スロット ── */
     .time-slots { margin-top: 14px; }
@@ -140,20 +140,20 @@
     .time-loading { text-align: center; color: var(--text-soft); font-size: 13px; padding: 16px; }
 
     /* ── 注意事項 ── */
-    .notice-box { background: var(--warn-bg); border: 1px solid #F0C4B0; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .notice-box { background: var(--warn-bg); border: 1px solid #F1C9BE; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
     .notice-item { font-size: 14px; color: var(--text); margin-bottom: 8px; line-height: 1.7; }
     .notice-item:last-child { margin-bottom: 0; }
     .notice-check { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
     .notice-check input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); flex-shrink: 0; margin-top: 2px; }
     .notice-check label { font-size: 14px; color: var(--text); line-height: 1.6; cursor: pointer; }
-    .privacy-box { background: #F0F8F6; border: 1px solid #C8E0DB; border-radius: 12px; padding: 16px; margin-bottom: 14px; font-size: 13px; color: var(--text-mid); line-height: 1.8; }
+    .privacy-box { background: #EDF7F7; border: 1px solid #CAE3E3; border-radius: 12px; padding: 16px; margin-bottom: 14px; font-size: 13px; color: var(--text-mid); line-height: 1.8; }
     .privacy-box dt { font-weight: 700; color: var(--accent); margin-top: 6px; }
     .privacy-agree { display: flex; gap: 10px; align-items: flex-start; }
     .privacy-agree input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); flex-shrink: 0; margin-top: 2px; }
     .privacy-agree label { font-size: 14px; color: var(--text); line-height: 1.6; cursor: pointer; }
 
     /* ── ワクチン警告 ── */
-    .vaccine-warn { display: none; background: var(--warn-bg); border: 1px solid #F0C4B0; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: var(--warn); margin-top: 8px; }
+    .vaccine-warn { display: none; background: var(--warn-bg); border: 1px solid #F1C9BE; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: var(--warn); margin-top: 8px; }
     .vaccine-warn.active { display: block; }
 
     /* ── 確認画面 ── */
@@ -182,20 +182,20 @@
     .nav-btns { display: flex; gap: 10px; margin-top: 20px; }
     .btn-back { flex: 1; padding: 15px; background: var(--surface); border: 2px solid var(--border); border-radius: 12px; font-family: 'Noto Sans JP', sans-serif; font-size: 15px; font-weight: 700; color: var(--text-mid); cursor: pointer; transition: all 0.2s; }
     .btn-back:hover { border-color: var(--primary-light); }
-    .btn-next { flex: 2; padding: 15px; background: var(--primary); border: none; border-radius: 12px; font-family: 'Noto Sans JP', sans-serif; font-size: 16px; font-weight: 700; color: #fff; cursor: pointer; transition: all 0.1s; box-shadow: 0 4px 12px rgba(201, 106, 59, 0.3); }
+    .btn-next { flex: 2; padding: 15px; background: var(--primary); border: none; border-radius: 12px; font-family: 'Noto Sans JP', sans-serif; font-size: 16px; font-weight: 700; color: #fff; cursor: pointer; transition: all 0.1s; box-shadow: 0 4px 12px rgba(47,120,119, 0.3); }
     .btn-next:active { transform: scale(0.98); }
-    .btn-next:disabled { background: #D0B49E; box-shadow: none; cursor: not-allowed; }
+    .btn-next:disabled { background: #B7CFCF; box-shadow: none; cursor: not-allowed; }
     .btn-next.full { flex: 1; }
 
     /* ── ローディング ── */
-    .loading-overlay { display: none; position: fixed; inset: 0; background: rgba(253, 246, 238, 0.88); z-index: 200; align-items: center; justify-content: center; flex-direction: column; gap: 14px; }
+    .loading-overlay { display: none; position: fixed; inset: 0; background: rgba(241,248,248, 0.88); z-index: 200; align-items: center; justify-content: center; flex-direction: column; gap: 14px; }
     .loading-overlay.active { display: flex; }
     .spinner { width: 44px; height: 44px; border: 4px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .loading-text { font-size: 15px; color: var(--text-mid); }
 
     /* ── エラー ── */
-    .err-msg { display: none; background: var(--warn-bg); border: 1px solid #F0C4B0; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: var(--warn); margin-top: 10px; }
+    .err-msg { display: none; background: var(--warn-bg); border: 1px solid #F1C9BE; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: var(--warn); margin-top: 10px; }
     .err-msg.active { display: block; }
 
     /* ── 来店回数選択 ── */
@@ -205,10 +205,10 @@
     .visit-type-btn.selected { border-color: var(--primary); background: var(--warn-bg); }
     .visit-type-icon { font-size: 36px; margin-bottom: 8px; }
     .visit-type-name { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
-    .visit-type-sub { font-size: 11px; color: var(--accent); background: #F0F8F6; border-radius: 4px; padding: 2px 8px; display: inline-block; margin-top: 4px; }
-    .lookup-result { background: #F0F8F6; border: 1px solid #C8E0DB; border-radius: 10px; padding: 14px; margin-top: 14px; font-size: 13px; display: none; }
+    .visit-type-sub { font-size: 11px; color: var(--accent); background: #EDF7F7; border-radius: 4px; padding: 2px 8px; display: inline-block; margin-top: 4px; }
+    .lookup-result { background: #EDF7F7; border: 1px solid #CAE3E3; border-radius: 10px; padding: 14px; margin-top: 14px; font-size: 13px; display: none; }
     .lookup-result.active { display: block; }
-    .returning-banner { background: #F0F8F6; border: 1px solid #C8E0DB; border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-size: 13px; color: var(--accent); display: none; }
+    .returning-banner { background: #EDF7F7; border: 1px solid #CAE3E3; border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-size: 13px; color: var(--accent); display: none; }
     .returning-banner.active { display: block; }
 
     @media (max-width: 420px) {
@@ -216,7 +216,22 @@
       .option-grid { grid-template-columns: 1fr; }
       .time-grid { grid-template-columns: repeat(3, 1fr); }
     }
-  </style>
+
+/* ===== アネラブルーの見た目（色・書体・わんちゃん。動きには関係しない） ===== */
+@media screen{ body,input,select,textarea,button,[class*="logo"],[class*="heading"],[class*="title"],[class*="date-main"],.brand,.stat-num,.cal-month,.complete-title,.login-tagline{font-family:'M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Noto Sans JP',sans-serif!important} }
+.header{background:#CAE3E3!important;color:#5A3F2F!important;border-bottom:3px solid #5A3F2F;box-shadow:none!important}
+.header-logo{color:#5A3F2F!important;font-weight:800}
+.header-logo::before{content:'';width:46px;height:46px;border-radius:50%;background:#fff url(images/anella-dog.png) center/cover;border:2px solid #fff;flex-shrink:0}
+
+.header{padding:10px 16px 9px} .header-logo{display:flex;align-items:center;justify-content:center;gap:10px;line-height:1.2}
+.header-sub{color:#5A3F2F}
+.card{border-radius:22px} .btn-next,.btn-back{border-radius:999px} .step-heading{color:#5A3F2F;font-weight:800}
+.course-btn,.visit-type-btn{border-radius:20px}
+.course-btn.selected,.option-item:has(input:checked),.staff-btn.selected,.cal-day:hover:not(.disabled):not(.empty),.time-btn.selected,.visit-type-btn.selected{background:#E4F2F2}
+.cal-day.selected,.cal-day.today.selected{background:var(--primary)}
+.btn-next,.total-bar{background:#BFDEDE!important;color:#5A3F2F!important;box-shadow:inset 0 0 0 2px #5A3F2F!important}
+.btn-next:disabled{background:#E6EDED!important;color:#7C6757!important;box-shadow:inset 0 0 0 2px #C3D3D3!important}
+</style>
 </head>
 <body>
 

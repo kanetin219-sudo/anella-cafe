@@ -1098,6 +1098,9 @@ function renderHendo() {
     if (cur || vals.some(v => v)) rows.push(row(name, cur, vals));
   });
   rows.push(row('変動費 合計', curTotal, pastTotal, 'total-row'));
+  // 同じ物をアマゾンで買うか現金で買うかで欄が変わるので、2つを足した額も出す（合計には足さない）
+  rows.push(row('うち 雑費＋ペット用品', fval('f_zappi') + fval('f_pet_goods'),
+    past.map(m => hendoPast[m] ? (hendoPast[m].zappi || 0) + (hendoPast[m].pet_goods || 0) : null)));
   document.getElementById('hendoBody').innerHTML = rows.join('');
 }
 

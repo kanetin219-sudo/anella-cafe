@@ -65,7 +65,10 @@
   .row2>div{flex:1; min-width:0}
 
   .rowlist .rowitem{display:flex; gap:7px; margin-bottom:7px; align-items:flex-start}
-  .rowlist .rowitem input{flex:1; min-width:0}
+  .rowlist .rowitem input,.rowlist .rowitem select{flex:1; min-width:0}
+  .tallybox{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
+  .tally{font-size:12px; background:var(--bg); border:1px solid var(--line); border-radius:999px; padding:3px 10px; color:var(--text)}
+  .tally b{color:var(--accent); font-weight:700; margin-right:5px}
   .rowlist .del{
     flex:0 0 36px; height:40px; border:1px solid var(--line); background:var(--bg);
     color:var(--sub); border-radius:9px; font-size:17px; cursor:pointer; font-family:inherit;
@@ -299,7 +302,6 @@ header .logout{background:#fff;color:#5A3F2F;border:1px solid #5A3F2F;border-rad
     <button class="addbtn" onclick="addName('furikae')">＋ 振替が決まった人の名前を足す</button>
 
     <label>欠席者ごとの理由と対処</label>
-    <div class="rowhead"><span>利用者名</span><span>理由</span><span>対処</span></div>
     <div class="rowlist" id="absent-list"></div>
     <button class="addbtn" onclick="addAbsentRow()">＋ 欠席者を足す</button>
 
@@ -533,6 +535,17 @@ function getNames(kind) {
 }
 
 /* ===== 欠席者ごとの理由と対処 ===== */
+/* 選択肢はこの2行を直せば、入力欄も月ごとの集計もまとめて変わる */
+const ABSENT_REASONS = ['体調不良','通院','家庭の都合','気分が乗らない','寝坊・起きられない','連絡がつかない','その他'];
+const ABSENT_ACTIONS = ['振替が決まった','振替を提案した','翌日来ると言った','電話がつながらない','連絡を待っている','様子を見る'];
+
+/* 前に自由記述で書いた言葉も、選択肢に無ければそのまま選択肢に足して残す */
+function optionsHtml(list, value, placeholder) {
+  const all = (value && !list.includes(value)) ? [...list, value] : list;
+  return `<option value=""${value ? '' : ' selected'}>${esc(placeholder)}</option>` +
+    all.map(o => `<option value="${esc(o)}"${o === value ? ' selected' : ''}>${esc(o)}</option>`).join('');
+}
+
 function renderAbsent(arr) {
   const box = document.getElementById('absent-list');
   box.innerHTML = '';
@@ -542,11 +555,12 @@ function appendAbsentRow(v) {
   const box = document.getElementById('absent-list');
   v = v || {};
   const div = document.createElement('div');
-  div.className = 'rowitem';
-  div.innerHTML = `<input type="text" placeholder="利用者名" value="${esc(v.name || '')}">
-                   <input type="text" placeholder="理由" value="${esc(v.reason || '')}">
-                   <input type="text" placeholder="対処" value="${esc(v.action || '')}">
-                   <button class="del" title="この行を消す">×</button>`;
+  div.className = 'inq';
+  div.innerHTML = `<div class="rowitem"><input type="text" placeholder="利用者名" value="${esc(v.name || '')}">
+                     <button class="del" title="この行を消す">×</button></div>
+                   <div class="rowhead" style="padding-right:0"><span>理由</span><span>対処</span></div>
+                   <div class="rowitem"><select aria-label="理由">${optionsHtml(ABSENT_REASONS, v.reason || '', '理由を選ぶ')}</select>
+                     <select aria-label="対処">${optionsHtml(ABSENT_ACTIONS, v.action || '', '対処を選ぶ')}</select></div>`;
   div.querySelector('.del').onclick = () => {
     div.remove();
     if (!box.children.length) appendAbsentRow({});
@@ -555,9 +569,14 @@ function appendAbsentRow(v) {
 }
 function addAbsentRow() { appendAbsentRow({}); }
 function getAbsentDetails() {
-  return [...document.querySelectorAll('#absent-list .rowitem')].map(row => {
-    const [n, r, a] = [...row.querySelectorAll('input')].map(i => i.value.trim());
-    return { name: n, reason: r, action: a };
+  return [...document.querySelectorAll('#absent-list .inq')].map(row => {
+    const nameEl = row.querySelector('input');
+    const sels = [...row.querySelectorAll('select')];
+    return {
+      name:   nameEl ? nameEl.value.trim() : '',
+      reason: sels[0] ? sels[0].value.trim() : '',
+      action: sels[1] ? sels[1].value.trim() : '',
+    };
   }).filter(o => o.name || o.reason || o.action);
 }
 
@@ -717,7 +736,7 @@ function validate(o) {
     ng.push('振替が決まった人の名前（振替が1以上やけん必要）');
   if ((o.shuro_absent_count || 0) >= 1) {
     const full = o.shuro_absent_details.filter(x => x.name && x.reason && x.action);
-    if (full.length === 0) ng.push('欠席者ごとの理由と対処（利用者名・理由・対処の3つとも入れる）');
+    if (full.length === 0) ng.push('欠席者ごとの理由と対処（名前を入れて、理由と対処を選ぶ）');
   }
   return ng;
 }
@@ -848,11 +867,31 @@ async function loadList() {
   if (!data || !data.length) { box.innerHTML = '<div class="empty">この月の日報はまだ無いっちゃ</div>'; return; }
 
   const sum = data.reduce((s, r) => s + (r.shuro_today_count || 0), 0);
+
+  /* 欠席の理由と対処を数える */
+  const reasonCount = {}, actionCount = {};
+  let absTotal = 0;
+  data.forEach(r => (r.shuro_absent_details || []).forEach(x => {
+    if (!x) return;
+    if (x.reason) { reasonCount[x.reason] = (reasonCount[x.reason] || 0) + 1; absTotal++; }
+    if (x.action) { actionCount[x.action] = (actionCount[x.action] || 0) + 1; }
+  }));
+  const tally = o => Object.entries(o).sort((a, b) => b[1] - a[1])
+    .map(([k, v]) => `<span class="tally"><b>${v}</b>${esc(k)}</span>`).join('');
+
+  const absCard = absTotal ? `
+    <div class="card" style="padding:11px 14px;margin-bottom:12px">
+      <div style="font-size:12px;color:var(--sub)">この月の欠席の理由（${absTotal}件）</div>
+      <div class="tallybox">${tally(reasonCount)}</div>
+      <div style="font-size:12px;color:var(--sub);margin-top:11px">対処</div>
+      <div class="tallybox">${tally(actionCount)}</div>
+    </div>` : '';
+
   box.innerHTML =
     `<div class="card" style="padding:11px 14px;margin-bottom:12px">
        <div style="font-size:12px;color:var(--sub)">この月の累計日数</div>
        <div style="font-size:22px;font-weight:700;color:var(--accent)">${sum}<small style="font-size:12px;font-weight:400;color:var(--sub)">（${data.length}日分）</small></div>
-     </div>` +
+     </div>` + absCard +
     data.map(r => rowHtml(r)).join('');
 }
 
